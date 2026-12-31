@@ -64,14 +64,18 @@
       observer.observe(element);
     });
   }
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const products = [...document.querySelectorAll(".screen-products > div")];
+  // The billing illustration is interactive and never writes store data.
+  const products = [...document.querySelectorAll(".screen-products [data-price]")];
   const total = document.querySelector("#preview-total");
-  let frame = 0;
-  setInterval(() => {
-    if (document.hidden || reduceMotion.matches) return;
-    frame = (frame + 1) % 3;
-    products.forEach((product, index) => product.classList.toggle("selected", index === frame));
-    total.textContent = ["₹ 305", "₹ 485", "₹ 240"][frame];
-  }, 3500);
+  const format = new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0});
+  const updateTotal = () => {
+    const amount = products.reduce((sum, item) => sum + (item.getAttribute("aria-pressed")==="true" ? Number(item.dataset.price) : 0), 0);
+    total.textContent = format.format(amount);
+  };
+  products.forEach(item => item.addEventListener("click", () => {
+    item.setAttribute("aria-pressed", String(item.getAttribute("aria-pressed")!=="true"));
+    updateTotal();
+  }));
+  updateTotal();
 })();
+
