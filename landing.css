@@ -24,6 +24,8 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.08;letter-spacing:-.045em}
 .site-head nav a,footer nav a{font-size:.94rem;font-weight:650;color:var(--muted);transition:color .18s}
 .site-head nav a:hover,footer nav a:hover{color:var(--coral)}
 .site-head nav .nav-install{display:inline-flex;align-items:center;gap:8px;background:var(--forest);color:var(--paper);padding:10px 16px;border-radius:8px}
+.site-head nav a:not(.nav-install):hover,.site-head nav a:not(.nav-install):focus-visible{color:var(--deep);background:#e1e9da;border-radius:6px}
+.site-head nav .nav-install:hover,.site-head nav .nav-install:focus-visible{background:#24564a;color:#fff}
 .nav-install .icon{width:16px;height:16px}
 .menu-toggle{display:none}
 .hero{position:relative;overflow:hidden;background:linear-gradient(112deg,#f6f3eb 35%,#e8ecdb 100%)}
