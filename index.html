@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Marvels POS is an open-source point of sale for retail and hospitality, with offline billing and optional Google Sheets sync.">
-  <meta name="theme-color" content="#101c20">
+  <meta name="theme-color" content="#f5f2e9">
+  <meta property="og:title" content="Marvels POS — Free, open-source point of sale">
+  <meta property="og:description" content="Own your store data and adapt your POS with open-source tools, industry demos and developer guides.">
   <title>Marvels POS — The retail workspace</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="landing.css">
@@ -34,7 +36,7 @@
       <a class="brand" href="./"><img src="mark.svg" width="36" height="36" alt="">Marvels <span>POS</span></a>
       <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
       <nav id="main-nav" aria-label="Main navigation">
-        <a href="#features">Features</a><a href="#industries">Industries</a><a href="docs/">Docs</a>
+        <a href="#features">Features</a><a href="#industries">Industries</a><a href="#build">Build</a><a href="docs/">Docs</a>
         <a class="nav-install" href="install/">Installer <svg class="icon"><use href="#arrow"/></svg></a>
       </nav>
     </div>
@@ -44,36 +46,35 @@
       <div class="hero-grid" aria-hidden="true"></div>
       <div class="hero-inner">
         <div class="hero-copy">
-          <p class="edition">Marvels POS <span> / </span> Open-source retail software</p>
-          <h1>Run your counter.<br><span>Own your POS.</span></h1>
-          <p class="lead">Billing, inventory and store operations in one adaptable workspace. Built for the counter, with offline access and optional Google Sheets sync.</p>
+          
+          <h1>Run your store.<br><span>Own your POS.</span></h1>
+          <p class="lead">A free, open-source POS for billing, inventory and daily store work. Keep control of your data and source code, with offline access and optional Google Sheets sync.</p>
           <div class="actions">
             <a class="btn btn-lime" href="https://deebong.github.io/POS-v3-staging/industry-preview/showcase.html">Explore industry demos <svg class="icon"><use href="#arrow"/></svg></a>
             <a class="btn btn-dark" href="install/">Installer preview</a>
           </div>
           <div class="hero-meta"><span>GPL-3.0-or-later</span><i></i><span>Browser-based</span><i></i><span>Offline-first</span></div>
         </div>
-        <div class="stage" aria-label="Illustration of the billing workspace">
-          
+        <div class="stage" aria-label="Interactive billing illustration">
+          <div class="stage-art" aria-hidden="true"></div>
           <div class="screen">
             <div class="screen-bar"><div class="dots"><i></i><i></i><i></i></div><span>Marvels workspace</span><b>●</b></div>
             <div class="screen-body">
               <div class="screen-rail"><img src="mark.svg" alt=""><svg class="icon active"><use href="#grid"/></svg><svg class="icon"><use href="#cart"/></svg><svg class="icon"><use href="#box"/></svg><svg class="icon"><use href="#chart"/></svg></div>
               <div class="screen-content">
                 <div class="screen-heading"><strong>POS / Billing</strong><span>Counter 01</span></div>
-                <div class="screen-search">Search products <span>⌕</span></div>
+                <div class="screen-search">Search products <span aria-hidden="true">⌕</span></div>
                 <div class="screen-filters"><b>All items</b><b>Pantry</b><b>Dairy</b></div>
-                <div class="screen-products">
-                  <div><svg class="product bag"><use href="#bag"/></svg><strong>Rice pack</strong><small>₹ 240</small></div>
-                  <div><svg class="product milk"><use href="#milk"/></svg><strong>Fresh milk</strong><small>₹ 65</small></div>
-                  <div><svg class="product coffee"><use href="#coffee"/></svg><strong>Coffee</strong><small>₹ 180</small></div>
+                <div class="screen-products" aria-label="Select sample products">
+                  <button type="button" data-price="240" aria-pressed="true"><svg class="product bag" aria-hidden="true"><use href="#bag"/></svg><strong>Rice pack</strong><small>₹240</small></button>
+                  <button type="button" data-price="65" aria-pressed="true"><svg class="product milk" aria-hidden="true"><use href="#milk"/></svg><strong>Fresh milk</strong><small>₹65</small></button>
+                  <button type="button" data-price="180" aria-pressed="false"><svg class="product coffee" aria-hidden="true"><use href="#coffee"/></svg><strong>Coffee</strong><small>₹180</small></button>
                 </div>
-                <div class="screen-total"><span>Current bill</span><strong id="preview-total">₹ 305</strong><b>Charge →</b></div>
+                <div class="screen-total"><span>Current bill</span><strong id="preview-total" aria-live="polite">₹305</strong><span class="preview-charge">Preview</span></div>
               </div>
             </div>
           </div>
-          <div class="sync-card"><span class="sync-icon"><svg class="icon"><use href="#check"/></svg></span><div><strong>Sync complete</strong><small>Counter up to date</small></div></div>
-          <div class="stage-label">FIG. 01 — BILLING WORKSPACE</div>
+          <div class="stage-label">Interactive billing illustration · Select a product</div>
         </div>
       </div>
     </section>
@@ -82,6 +83,16 @@
       <div><svg class="icon"><use href="#box"/></svg> Stock control</div>
       <div><svg class="icon"><use href="#cloud"/></svg> Offline &amp; sync</div>
       <div><svg class="icon"><use href="#code"/></svg> Open source</div>
+    </section>
+    <section class="section audience-section" id="paths">
+      <div class="container">
+        <div class="section-head"><div><p class="kicker">Who it is for</p><h2>One core. Three ways in.</h2></div><p>Start with the tools you need today. Keep the freedom to shape them as your store or project grows.</p></div>
+        <div class="path-list">
+          <article class="path-row"><span class="path-index">01</span><div><h3>Store owners</h3><p>Start with free billing, stock tracking and quotations. Explore a working industry demo, then follow the guided setup when you are ready to test your own store.</p></div><a class="path-link" href="docs/store-owner.html">Store owner guide <svg class="icon"><use href="#arrow"/></svg></a></article>
+          <article class="path-row"><span class="path-index">02</span><div><h3>Developers &amp; agencies</h3><p>Use the POS core for client projects. Explore the file structure, extension manifests and theme system, then build industry-specific workflows.</p></div><a class="path-link" href="docs/developers.html">Developer guide <svg class="icon"><use href="#arrow"/></svg></a></article>
+          <article class="path-row"><span class="path-index">03</span><div><h3>AI-assisted builders</h3><p>Give your coding assistant the project context in Markdown. Use it to navigate the core, propose changes and write tests for your own ideas.</p></div><a class="path-link" href="docs/ai-context.md">Read AI context <svg class="icon"><use href="#arrow"/></svg></a></article>
+        </div>
+      </div>
     </section>
     <section id="industries" class="section industry-section">
       <div class="container">
@@ -116,11 +127,24 @@
         </div>
       </div>
     </section>
+    <section id="build" class="build-section">
+      <div class="container build-layout">
+        <div><p class="kicker">Developer ecosystem</p><h2>Build on the core.</h2><p>Extend the workspace with themes and reviewed plugins. The goal is a marketplace where developers can distribute and sell their work, with clear compatibility and security requirements.</p>
+          <div class="build-links"><a class="btn btn-lime" href="docs/developers.html">Read developer guide <svg class="icon"><use href="#arrow"/></svg></a><a class="btn btn-dark" href="https://github.com/deebong/POS-v3-staging">Explore public source</a></div>
+        </div>
+        <div class="build-sequence" aria-label="Extension development path">
+          <div><span>01</span><strong>POS core</strong><small>Open-source foundation</small></div>
+          <div><span>02</span><strong>Theme or plugin</strong><small>Build with documented hooks</small></div>
+          <div><span>03</span><strong>Review &amp; distribute</strong><small>Marketplace planned</small></div>
+        </div>
+      </div>
+    </section>
     <section class="closing">
-      <div class="container closing-inner"><div><p class="kicker">03 / Get started</p><h2>Install or build with Marvels.</h2><p>Read the setup guide, explore the source and review the security model.</p></div>
+      <div class="container closing-inner"><div><p class="kicker">Get started</p><h2>Install or build with Marvels.</h2><p>Read the setup guide, explore the source and review the security model.</p></div>
       <div class="closing-links"><a class="btn btn-lime" href="install/">Installer <svg class="icon"><use href="#arrow"/></svg></a><a class="btn btn-dark" href="docs/">Read documentation</a></div></div>
     </section>
   </main>
   <footer><div class="container footer-inner"><a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="">Marvels <span>POS</span></a><p>GPL-3.0-or-later</p><nav aria-label="Footer"><a href="docs/security.html">Security</a><a href="docs/license.html">License</a><a href="https://github.com/deebong/marvels-pos-installer">Installer GitHub</a></nav></div></footer>
 </body>
 </html>
+
