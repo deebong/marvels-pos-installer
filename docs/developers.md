@@ -53,3 +53,17 @@ The core is GPL-3.0-or-later. Review LICENSE.txt and the notices before distribu
 The bundled SDK does not run arbitrary marketplace code. External package execution, publisher verification, payments and marketplace review require further work. Do not promise automatic installation of unreviewed packages.
 
 Submit a focused change with tests, migration notes and a description of its security impact. Use the private reporting route in the security guide for vulnerabilities. Keep credentials, setup codes and customer records out of commits.
+
+## Worked example: a stock overview panel
+
+Start with the existing stock overview extension and trace its manifest ID, declared capabilities and registered handler. Keep the panel read-only. Fetch the minimum fields needed for the display, and show a useful empty state when there are no products.
+
+Add a fixture with an in-stock item and a low-stock item. Verify that the authorized operator sees the expected result. Check that a role without inventory access cannot request the same data directly. Then test disable and re-enable so the panel does not leave stale controls behind.
+
+For a theme, start with the Ledger example. Change the approved color and spacing tokens, then inspect billing, settings and a narrow viewport. Check keyboard focus, contrast and reduced motion. Leave invoice calculations and permissions unchanged.
+
+## Review a pull request
+
+Describe the user problem and include the smallest reproducible example. List the files changed, the permission boundary affected and any data migration. Include the exact commands run and distinguish mocked checks from live verification.
+
+If a test fails, capture the assertion and trace the relevant behavior before editing it. For a migration, test both a fresh store and a copy of an older fixture. Ask for an isolated live environment when a real Google deployment is needed.
