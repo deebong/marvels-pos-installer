@@ -1,48 +1,55 @@
-# Marvels POS developer guide
+# Developer guide
 
-## Repository and local setup
+## Start with the source
 
-The private source repository is POS-platform-v3. The staging repository is for acceptance and the production repository is a controlled release target. Follow the branch README before editing. This guide describes the consolidated candidate and may differ from older branches.
+The private development repository is POS-platform-v3. The public staging repository contains a review build. Read the README and AGENTS.md on the branch you intend to change, then record its commit. A passing local test does not certify a live deployment.
 
-Use Node 24 from the project root. Run node scripts/verify-release-candidate.mjs for local checks. Run node scripts/assess-release.mjs --strict to evaluate recorded release gates. A nonzero strict result blocks promotion. Tests include simulated services and do not prove live Google authorization.
+Use Node 24 for the project’s verification scripts. The POS itself is a browser app built with HTML, CSS and JavaScript modules. Serve public/pos through localhost HTTP while developing. Opening index.html directly from disk can break module loading.
 
-Serve public/pos over localhost HTTP for development or HTTPS in deployment. Use a separate browser profile and a disposable Sheet for integration tests. Never use production data, tokens or credentials in fixtures. The bundled app has no Node runtime requirement in the browser.
+## Find your way around
 
-## Source map
-
-| Path | Purpose |
+| Location | Responsibility |
 | --- | --- |
-| public/pos/index.html | POS shell |
-| public/pos/js/app.js | Hash routing and application startup |
-| public/pos/js/store.js | Application state and data loading |
-| public/pos/js/data/backend.js | Storage adapter selection and API facade |
-| public/pos/js/data/ | Local, hybrid and Sheets adapters and domain helpers |
-| public/pos/js/pos.js | Billing interface |
-| public/pos/js/installation.js | First-run setup |
-| public/pos/js/staff.js and auth.js | Staff UI and session handling |
-| public/pos/js/settings.js | Settings interface |
-| public/pos/css/ | Screen, responsive and print styles |
-| public/pos/apps-script/ | Generated Code.gs and backend modules |
+| public/pos/js/app.js | Routes and application startup |
+| public/pos/js/store.js | Loaded application state |
+| public/pos/js/pos.js | Billing and cart interactions |
+| public/pos/js/settings.js | Settings screens |
+| public/pos/js/data/backend.js | Storage adapter interface |
+| public/pos/js/data/ | Domain rules, local and Sheets adapters |
 | scripts/apps-script/Code.base.txt | Apps Script source template |
-| scripts/build-apps-script.mjs | Builds the installable Code.gs |
-| tests/ and public/pos/tests/ | Regression tests |
-| scripts/release/ | Packaging and signed release helpers |
-| distribution/ | Release policy, notices and licenses |
+| public/pos/apps-script/Code.gs | Generated deployment script |
+| public/pos/css/ | Screen, responsive and print styles |
+| tests/ and public/pos/tests/ | Regression checks |
 
-## Implementing a feature
+## Make a change safely
 
-Trace the UI event through the backend facade and the selected adapter. Add validation and authorization on the server for privileged writes. Keep offline operations idempotent and preserve historical invoices. Update schema migrations, sync and backup handling when adding persistent fields. Add tests for permitted and denied roles, retries and reloads.
+Start with the user action and follow it through the UI, adapter and backend. Decide which role may perform it and enforce that rule on the server. Hiding a button is not an authorization check. Validate IDs, quantities and other inputs again where data is written.
 
-Edit Code.base.txt or the relevant Apps Script module, then run node scripts/build-apps-script.mjs. Commit the source and generated Code.gs together. Check it with node scripts/build-apps-script.mjs --check. Deploy only to an authorized disposable test environment for acceptance.
+For a persistent field, consider existing installations, migrations, offline queues, backup and restore. A retry must not create a second sale or stock movement. Keep historical invoice values intact. A quotation should leave inventory and payment records unchanged until checkout.
 
-## Plugins and themes
+For Apps Script changes, edit the source template or module and run:
 
-The current extension framework supports reviewed, bundled extensions. It does not install arbitrary executable marketplace packages. Start with public/pos/js/data/extension-core.js for manifests, API versions, capabilities and migration rules. The stock-overview plugin demonstrates dashboard.summary with inventory.summary. The ledger theme demonstrates theme.tokens with ui.theme. See extension-sdk.js, extension-manager.js and extension-theme CSS for integration.
+```sh
+node scripts/build-apps-script.mjs
+node scripts/build-apps-script.mjs --check
+node scripts/verify-release-candidate.mjs
+node scripts/assess-release.mjs --strict
+```
 
-Add a unique manifest ID, semantic version, supported hook and matching capability. Validate inputs, provide migration and retention behavior, and test install, enable, disable, upgrade and uninstall. Update the Apps Script build and verify server-side admin authorization and denial for other roles. Use the existing reviewed handler registry. New hooks require explicit validation and review on both sides.
+The strict assessment may fail when live release evidence is missing. Read the individual gates and record the reason. Never change a test simply to make a release appear ready.
 
-## Distribution and contributions
+## Build a bundled extension
 
-Original project code uses GPL-3.0-or-later. See LICENSE.txt and NOTICE.txt. Third-party dependencies, photos and trademarks retain their own terms. Record provenance and license information for every new asset. Paid distribution of GPL-covered extensions is permitted subject to GPL obligations, including applicable source availability.
+Read extension-core.js and extension-sdk.js first. Choose a unique manifest ID, declare the supported API version and request only the capabilities your extension needs. The stock overview and Ledger theme provide examples of reviewed handlers and theme tokens.
 
-Submit changes with tests, migration notes and a description of security impact. Never commit secrets or customer data. Report vulnerabilities through the private route described in SECURITY.md. Marketplace publication, signing and production promotion require separate review.
+Keep theme changes in the presentation layer. Do not use theme tokens to change permissions or financial calculations. For a plugin, define what happens on enable, disable, upgrade and uninstall. State whether data is retained and how a backup restores it.
+
+Test an authorized action, a denied role, invalid input and a retry. Check narrow screens, keyboard navigation and reduced motion. If a server-side capability changes, test the matching Apps Script authorization too.
+
+## Distribution and review
+
+The core is GPL-3.0-or-later. Review LICENSE.txt and the notices before distributing a modified build. Images, fonts and dependencies have separate terms. Record each asset’s origin and license.
+
+The bundled SDK does not run arbitrary marketplace code. External package execution, publisher verification, payments and marketplace review require further work. Do not promise automatic installation of unreviewed packages.
+
+Submit a focused change with tests, migration notes and a description of its security impact. Use the private reporting route in the security guide for vulnerabilities. Keep credentials, setup codes and customer records out of commits.
