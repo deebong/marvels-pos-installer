@@ -35,3 +35,19 @@ Use a disposable store for live checks. Verify both allowed and denied roles whe
 For a bundled plugin or theme, inspect extension-core.js, extension-sdk.js and the existing examples. Declare capabilities and compatibility, define data retention and add tests for the full lifecycle. Themes should change presentation only.
 
 The core is GPL-3.0-or-later. Preserve notices and review third-party asset rights separately. When handing work back, list changed files, tests, remaining risks and any manual checks the owner needs to perform.
+
+## Task prompt for a coding assistant
+
+Copy this guide into the task context, then describe the user-facing behavior, the affected role and the expected result. Ask the assistant to inspect the existing implementation and tests before editing. Specify whether the work is local, staging or approved for release.
+
+For example, request a read-only low-stock panel using the reviewed extension registry. Require a fixture for an authorized operator, a denied role and an empty inventory. Ask for a list of changed files and commands, including any checks that could not run.
+
+## Follow a bug through the code
+
+Reproduce the symptom with synthetic data. Trace the UI event to the state adapter and server handler. Check authorization at the server boundary and compare the saved data after reload. For sync bugs, inspect operation IDs and retry behavior before changing the queue.
+
+For quote bugs, compare the stock and sales records before and after creating a quote. A checkout may move stock, while a quote must not. For recovery bugs, use a disposable fixture and preserve the original snapshot.
+
+## Hand over the result
+
+Report what was actually tested, what remains unverified and which environment was used. Include the exact failure text for blocked checks. Never paste session cookies, tokens, setup codes or customer data into a prompt. Ask before performing any external write or changing access.
