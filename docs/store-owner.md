@@ -45,3 +45,21 @@ Test recovery in a separate disposable store. Restoring can replace data. Never 
 ## Before opening to customers
 
 Test a sale, a quotation, a return and a backup on disposable data. Check the receipt on your actual printer. Review staff permissions and replace every sample credential. Keep a written record of the release version and who can authorize a recovery.
+
+## A quotation from first call to checkout
+
+Suppose a customer calls for rice, oil and tea. Add the requested products in Billing, then open the quotation action. Check quantities, prices and the customer's name. Save the quote and review its printable version before sharing it through your usual approved channel.
+
+The quote does not collect payment or reduce stock. If the customer changes the list, review the selection before loading it into billing. Check current prices and availability, then charge only for the items actually purchased. Keep the quote reference so staff can find the earlier estimate.
+
+## Try a storefront before publishing
+
+Open Go Live and review the products selected for the storefront. Use the preview to check names, prices and the customer experience. A showroom preview stays in your browser and does not create a public site. For a real store, review the hosting and connection requirements shown in the setup flow before publishing.
+
+## When something goes wrong
+
+If the wrong store appears, stop entering transactions. Note the store name and device, then ask the administrator to check the connection. Do not copy setup codes or passwords into support messages.
+
+If a payment appears to hang, look for the invoice before charging again. Check the sync status and pending operations. If the device is offline, keep its browser data intact until the administrator has reviewed the queue.
+
+For a recovery drill, export a fresh snapshot and verify its checksum in an isolated test installation. Record the date, version and result. Ask the store owner to authorize any recovery that could replace existing data.
