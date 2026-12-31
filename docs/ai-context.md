@@ -1,40 +1,37 @@
-# Marvels POS AI coding context
+# AI coding guide
 
-Read this file before modifying Marvels POS. It is a project map for coding assistants. Check the current branch README and nearby source before making changes. Treat this document as a guide and verify details against code.
+## Read this first
+
+You are working on Marvels POS, a browser-based point of sale. Read the current branch README and AGENTS.md before editing. Check the source and tests for the feature you are changing. This guide is a map of the project, and the current code is the authority when they differ.
 
 ## Architecture
 
-Marvels POS is a browser PWA using vanilla JavaScript modules, HTML and CSS. IndexedDB provides local storage. The hybrid adapter queues changes for Google Sheets through an Apps Script web app. The same frontend also supports local-only and Sheets modes. Hash routes are defined in public/pos/js/app.js.
+The frontend uses HTML, CSS and JavaScript modules. IndexedDB holds local data. A storage adapter supports local-only operation or synchronization with a Google Sheets web app. Routing lives in public/pos/js/app.js. State loading lives in public/pos/js/store.js.
 
-## Files to inspect
+Start at public/pos/js/data/backend.js to trace storage calls. The local, hybrid and Sheets adapters implement the same interface. Billing is in public/pos/js/pos.js, settings in settings.js and installation in installation.js. Staff and auth modules handle the operator session.
 
-- public/pos/js/store.js manages application state.
-- public/pos/js/data/backend.js exposes async operations through the selected adapter.
-- public/pos/js/data/local-adapter.js, hybrid-adapter.js and sheets-adapter.js implement storage behavior.
-- public/pos/js/pos.js handles billing. inventory.js, sales.js and settings.js implement their respective screens.
-- public/pos/js/staff.js and auth.js handle staff UI and session integration.
-- public/pos/js/installation.js handles first-run setup.
-- public/pos/js/data/extension-core.js defines reviewed extension manifests and validation. extension-sdk.js contains bundled handlers.
-- public/pos/apps-script/ contains backend modules and the generated Code.gs.
-- scripts/apps-script/Code.base.txt is the backend template. scripts/build-apps-script.mjs generates Code.gs.
-- tests/ and public/pos/tests/ contain regression tests. scripts/verify-release-candidate.mjs runs the local suite.
-- distribution/ and scripts/release/ contain release policy and packaging.
+## Backend and generated files
 
-## Change procedure
+The Apps Script source template is scripts/apps-script/Code.base.txt. Edit the template or its source modules and regenerate public/pos/apps-script/Code.gs with scripts/build-apps-script.mjs. Do not change only the generated file. Inspect the relevant authorization checks before adding a write operation.
 
-1. Read the relevant module, adapter and tests. Trace the request through the server before changing behavior.
-2. Implement the smallest coherent change. Validate untrusted input and enforce authorization on the server. Never rely on hidden UI controls for access control.
-3. Preserve offline queue idempotency, stock invariants, historical invoices and backup compatibility. Quotations must not reduce stock.
-4. For Apps Script changes, edit sources and run node scripts/build-apps-script.mjs. Do not hand-edit only the generated bundle.
-5. Add allowed, denied and failure-path tests. Run node scripts/verify-release-candidate.mjs with Node 24. Report actual results and distinguish simulated tests from live QA.
-6. Review the service worker cache version when changing app-shell files. Verify the asset inventory and offline startup.
+## Rules for changes
 
-## Boundaries
+- Enforce permissions on the server. UI visibility alone cannot protect a write.
+- Validate untrusted input at the boundary. Reject invalid IDs, quantities and roles.
+- Preserve idempotency when an offline operation is retried. Do not decrement stock for quotes.
+- Keep historical invoices unchanged when product prices or tax settings change.
+- Preserve backup compatibility and document migrations for persistent fields.
+- Use synthetic fixtures. Never include real credentials, setup codes, customer records or private store URLs.
+- Keep bundled extensions within the reviewed manifest and handler registry. Do not add eval or remote executable scripts.
 
-Use synthetic data in tests. Never expose setup codes, credentials, customer records or store URLs. Do not change production, deploy, publish or change access without explicit authorization. Use disposable QA for live integration tests. Do not perform destructive recovery without a separately approved isolated target.
+## Test and report
 
-The current extension system runs reviewed bundled handlers. Do not introduce eval, remote script loading or arbitrary package execution. New capabilities need validation, server authorization and tests. Treat marketplace distribution as a separate security review.
+Run node scripts/build-apps-script.mjs --check and node scripts/verify-release-candidate.mjs with Node 24. Run node scripts/assess-release.mjs --strict to inspect release gates. Report the commands, failures and blockers. Simulated tests do not establish live Sheets authorization or physical printer behavior.
 
-## Licensing
+Use a disposable store for live checks. Verify both allowed and denied roles when permissions change. Ask for the correct isolated environment when it is unavailable. Never deploy, change access or restore live data without authorization.
 
-Original project code is GPL-3.0-or-later. Preserve notices and include source obligations when distributing covered code. Third-party assets and dependencies retain their own terms. Check LICENSE.txt, NOTICE.txt and the licenses directory. Do not assume product images or trademarks are covered by the core license.
+## Extend the project
+
+For a bundled plugin or theme, inspect extension-core.js, extension-sdk.js and the existing examples. Declare capabilities and compatibility, define data retention and add tests for the full lifecycle. Themes should change presentation only.
+
+The core is GPL-3.0-or-later. Preserve notices and review third-party asset rights separately. When handing work back, list changed files, tests, remaining risks and any manual checks the owner needs to perform.
