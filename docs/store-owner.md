@@ -1,32 +1,47 @@
-# Marvels POS for store owners
+# Store owner’s guide
 
-## Before you start
+## Start with a test store
 
-Use a reviewed release package from your distributor. This review candidate is not approved for production. You need an HTTPS static host or a local web server, a modern browser with JavaScript and IndexedDB enabled, and permission to manage your own Google Sheet if using cloud sync. Keep a separate test store while learning.
+Marvels POS runs in your browser. You can keep data on one device or connect a dedicated Google Sheet for shared storage. Before entering real sales, try the installer with a test store and check that you can export a backup. A browser profile can be cleared or lost, so keep backups somewhere separate from the counter.
 
-## Install
+## Before installation
 
-1. Extract the release package into a new directory on your HTTPS web host. Keep the file structure intact. Open index.html through the host URL. Do not open it as a file on disk.
-2. Choose the new-store setup path. Enter your store details, counter and tax settings. Use a unique administrator username and a strong numeric PIN. Keep it private.
-3. For local-only storage, select the local option if available. Data stays in that browser profile. Export backups regularly and keep a secure copy elsewhere.
-4. For Google Sheets sync, create a dedicated spreadsheet. Open Extensions > Apps Script and replace the sample code with the complete apps-script/Code.gs from the same release. Save it.
-5. Choose Deploy > New deployment > Web app. Follow the deployment instructions in Code.gs, authorize the requested Google permissions and copy the URL ending in /exec. Your organization may restrict web app deployment.
-6. In the POS setup, enter the web app URL and follow the one-time setup-code prompt. Run getAuthSetupCode in the Apps Script editor when requested and enter the code before it expires. Do not share the code or URL publicly.
-7. Complete setup and sign in. Check the sync indicator and verify a test product in your dedicated sheet. Remove test data only using supported POS controls.
+Have your store name, address, contact details and tax information ready. If you plan to sync, use a Google account that can manage the store’s spreadsheet and Apps Script deployment. Ask your organization’s administrator whether web app deployments are allowed. You will also need a unique administrator username and a strong numeric PIN. Do not reuse a sample PIN.
 
-For an existing store, choose the existing-store path and use its connection details and authorized staff sign-in. Do not initialize a second store over an existing one. Automatic onboarding requires a separately configured onboarding service and may be unavailable.
+## Set up a new store
 
-## Daily use
+1. Open the installer through an HTTPS address. Choose New store, then select the setup method available to you.
+2. Enter the store and counter details. Check the currency, address and tax fields before continuing.
+3. For local storage, keep using the same browser profile on this device. For Sheets sync, create a dedicated spreadsheet and open Extensions > Apps Script.
+4. Paste the complete Code.gs supplied with your release. Save it, then follow its deployment instructions to create a web app. Copy the URL ending in /exec. Google may ask you to authorize the script.
+5. Enter the web app URL in the installer. When asked for a one-time setup code, run getAuthSetupCode in the Apps Script editor and enter the code before it expires. Keep the code private.
+6. Finish setup and sign in. Add a test product, check the sync indicator and confirm the product appears in the intended spreadsheet. Remove the test product using the POS controls when you are done.
 
-Add products in Inventory, then use POS / Billing for sales. Create a quotation when a customer needs a price estimate. Stock should move only when a sale is completed. Review invoices and reports after checkout. Enable relevant industry features in Settings and configure their categories before use.
+If automatic setup is offered, read the requested Google permissions before approving them. Your organization may require an administrator to approve access. Manual setup remains available when automatic provisioning is not configured.
 
-Use Settings > Backup & Recovery to review backup options. Export a snapshot before upgrades and verify the backup. Test recovery in an isolated store before relying on it. Never restore over a live store without an approved recovery plan.
+## Connect an existing store
 
-## Troubleshooting
+Choose Existing store or new device. Use the connection details supplied by the store administrator and sign in with an authorized staff account. Do not initialize a new store over an existing spreadsheet. If the device shows an unexpected store name, stop and check the connection before entering sales.
 
-- Sign-in failure means you should check the connected store and the staff account you are using. Ask the store administrator for the supported recovery procedure.
-- For sync errors, check connectivity, the deployment URL and Apps Script deployment version. Preserve local data and pending changes while troubleshooting.
-- After changing Code.gs, deploy a new version of the existing web app deployment. Keep its URL consistent with the POS configuration.
-- Before upgrading, back up data and check the release notes and compatibility. Retain the previous release for rollback.
+## Work at the counter
 
-Tax configuration must be checked with your accountant for your business and jurisdiction.
+Open POS / Billing, find a product and add it to the cart. Check quantities and discounts before selecting Charge. A completed sale creates an invoice and updates stock. A quotation is an estimate. Create and share a quote when a customer is still deciding; review their selection before converting it into a sale.
+
+Use Inventory to change product details and review stock. Record received purchases through the purchasing workflow so stock changes have a history. If an industry feature is enabled, configure its categories and try its workflow with test data first.
+
+## Backups and recovery
+
+Open Settings > Backup & Recovery. Export a snapshot before an upgrade and store it in a location only authorized staff can access. Check the backup date and verification result. A successful export alone does not prove that recovery will work.
+
+Test recovery in a separate disposable store. Restoring can replace data. Never restore over a live store without an agreed recovery plan and a fresh backup. If sync is failing, preserve the device’s local data and pending changes while you investigate.
+
+## Common problems
+
+- Wrong store or missing products: check the store name, browser profile and connection URL before changing anything.
+- Expired setup code: ask the authorized administrator to generate a new code in the correct Apps Script project.
+- Sync timeout: check the network and deployment version. Avoid repeatedly pressing Sync while a request is still running.
+- Tax amounts look wrong: verify the product tax rates, place of supply and invoice settings with your accountant. The software does not replace a statutory review.
+
+## Before opening to customers
+
+Test a sale, a quotation, a return and a backup on disposable data. Check the receipt on your actual printer. Review staff permissions and replace every sample credential. Keep a written record of the release version and who can authorize a recovery.
