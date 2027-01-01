@@ -21,3 +21,13 @@ for(const [id,item] of Object.entries(meta)) {
 }
 console.log('Site path and '+Object.keys(meta).length+' card asset checks passed.');
 
+
+for (const id of ['grocery','oil','cosmetics','clothing','drone','computer','wholesale','refurbished','restaurant']) {
+  const catalog = read('demos/industry-preview/js/data/'+id+'-catalog.js');
+  const rows = JSON.parse(catalog.slice(catalog.indexOf(' = ')+3).trim().replace(/;$/, ''));
+  for (const row of rows) {
+    assert.ok(typeof row[3] === 'string' && row[3].startsWith('/demos/industry-preview/assets/'), id+' image origin');
+    assert.ok(fs.existsSync(path.join(root,row[3].slice(1))), id+' missing '+row[3]);
+  }
+}
+console.log('All catalog images resolve to local files.');
