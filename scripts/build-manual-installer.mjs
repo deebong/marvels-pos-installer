@@ -33,21 +33,30 @@ export function buildManualInstaller(source,output){
  idb=replace(idb,'const DB_NAME = "marvels-pos";','const DB_NAME = "marvels-pos-manual-v1";');
  idb=replace(idb,'const LEGACY_DB_NAME = ["fresh", "mart-pos"].join("");','const LEGACY_DB_NAME = "marvels-pos-manual-no-legacy";');
  write('js/data/idb.js',idb);
+ // Restrict the branded transport to the production endpoint. The locator is not a credential.
  let direct=read('js/data/direct-config.js');
  const a=direct.indexOf('export function isDirectUrl('),b=direct.indexOf('export function isAppsScriptUrl(',a);
  if(a<0||b<0)throw Error('Direct configuration contract changed');
- direct=direct.slice(0,a)+'export function isDirectUrl(){return false;}\n'+direct.slice(b);
+ direct=direct.slice(0,a)+`export function isDirectUrl(value) {
+  try {
+   const u=new URL(String(value||""));
+   return u.protocol==="https:" && u.hostname==="onboarding.marvels.pro" &&
+    !u.port && !u.username && !u.password && !u.hash && u.pathname==="/direct/pos-api.php" &&
+    [...u.searchParams.keys()].length===1 && /^[a-f0-9]{64}$/.test(u.searchParams.get("store")||"");
+  } catch { return false; }
+ }
+`+direct.slice(b);
  write('js/data/direct-config.js',direct);
  let wizard=read('js/installation.js');
- const start=wizard.indexOf('<section class="install-step" data-step="-2">'),end=wizard.indexOf('<section class="install-step" data-step="-1">',start);
- if(start<0||end<0)throw Error('Installer steps changed');
- wizard=wizard.slice(0,start)+`<section class="install-step" data-step="-2"><div class="cards-vertical">
- <label class="selection-card"><input type="radio" name="iSetupMode" value="manual" checked>
- <div class="card-text"><h3>Manual setup</h3><p>Use this PC only or connect your own Google Sheet and Apps Script.</p></div></label>
- </div></section>\n            `+wizard.slice(end);
- wizard=replace(wizard,'location.assign("https://onboarding-staging.marvels.pro/?flow=new"); return;','throw new Error("Automatic setup is unavailable here. Choose manual setup.");');
+ wizard=replace(wizard,'https://onboarding-staging.marvels.pro/?flow=new','https://onboarding.marvels.pro/direct/index.php');
+ wizard=wizard.replaceAll('This staging store must be initialized','This store must be initialized').replaceAll('Initialize this staging store','Initialize this store');
  write('js/installation.js',wizard);
+ let settings=read('js/settings.js');
+ const formRead='    v.receiptCustomerPhone = form.querySelector(\'[name="receiptCustomerPhone"]\')?.checked ? "true" : "false";';
+ settings=replace(settings,formRead,formRead+'\n    delete v.upiDefault; // UI-only radio index.');
+ write('js/settings.js',settings);
  let sw=read('sw.js');
+ sw=replace(sw,'const VERSION = "marvels-storefront-v47";','const VERSION = "marvels-auto-install-v1";');
  sw=replace(sw,'const CACHE = `marvels-pos-${VERSION}`;','const CACHE = `marvels-manual-pos-${VERSION}`;');
  sw=replace(sw,'const FONT_CACHE = "marvels-pos-fonts";','const FONT_CACHE = "marvels-manual-pos-fonts";');
  sw=replace(sw,'const IMG_CACHE = "marvels-pos-images";','const IMG_CACHE = "marvels-manual-pos-images";');
@@ -60,3 +69,4 @@ export function buildManualInstaller(source,output){
  })());});\n`+sw.slice(next);
  write('sw.js',sw);
 }
+
