@@ -1,0 +1,29 @@
+function showRequestSlip(row){
+ const host=document.getElementById("confirmation");
+ if(!host)return;
+ document.getElementById("requestSlip")?.remove();
+ const section=document.createElement("section");section.id="requestSlip";section.className="request-actions";
+ const lines=row.items.map(l=>{const p=OFFLINE_STORE.products.find(x=>x.id===Number(l.id));return p.name+" x "+l.qty+" @ "+p.price;});
+ const detail=[OFFLINE_STORE.name,"Order request","Reference: "+row.id,row.name,row.phone,row.email,row.address,...lines].filter(Boolean).join(String.fromCharCode(10));
+ const caption=document.createElement("h3");caption.textContent="Share request";section.append(caption);
+ const hint=document.createElement("p");hint.className="muted";hint.textContent="Send the details to the store for confirmation, or keep a copy.";section.append(hint);
+ const actions=document.createElement("div");actions.className="request-action-grid";section.append(actions);
+ const save=document.createElement("button");save.type="button";save.textContent="Download request";
+ save.onclick=()=>{const url=URL.createObjectURL(new Blob([detail],{type:"text/plain;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download=row.id+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);};
+ actions.append(save);
+ const copy=document.createElement("button");copy.type="button";copy.textContent="Copy details";
+ const status=document.createElement("p");status.className="muted";status.setAttribute("role","status");
+ const manual=document.createElement("textarea");manual.value=detail;manual.readOnly=true;manual.hidden=true;manual.setAttribute("aria-label","Request details to copy");
+ copy.onclick=async()=>{const ok=await copyStoreText(detail,host);status.textContent=ok?"Request details copied.":"Select and copy the details below.";
+  manual.hidden=ok;if(!ok){manual.focus();manual.select();}};
+ actions.append(copy);
+ for(const [title,url] of [
+  ["WhatsApp",OFFLINE_STORE.contact?"https://wa.me/"+OFFLINE_STORE.contact+"?text="+encodeURIComponent(detail):""],
+  ["Email",OFFLINE_STORE.email?"mailto:"+OFFLINE_STORE.email+"?subject="+encodeURIComponent("Store request "+row.id)+"&body="+encodeURIComponent(detail):""]]){
+  if(!url)continue;const a=document.createElement("a");a.href=url;a.textContent=title;a.className="request-action-link";
+  if(title==="WhatsApp"){a.target="_blank";a.rel="noopener noreferrer";}actions.append(a);
+ }
+ section.append(status,manual);
+ host.insertBefore(section,document.getElementById("done"));
+}

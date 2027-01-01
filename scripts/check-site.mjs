@@ -62,7 +62,7 @@ console.log('Full-page storefront template, image and export checks passed.');
 
 assert.ok(template.includes('industry-preview\\/assets\\/'), 'Preview template must accept bundled images');
 
-assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v47.html?v=20270101h'), 'Version the fetched template');
+assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v47.html?v=20270101i'), 'Version the fetched template');
 
 const docCheck=spawnSync(process.execPath,['scripts/check-quote-docx.mjs'],{encoding:'utf8'});
 assert.equal(docCheck.status,0,docCheck.stderr||docCheck.error?.message);
@@ -75,3 +75,7 @@ assert.ok(inline,'Storefront inline script missing');
 const syntax=spawnSync(process.execPath,['--check'],{input:inline[1],encoding:'utf8'});
 assert.equal(syntax.status,0,syntax.stderr);
 console.log('Storefront inline JavaScript syntax verified.');
+
+const fixes=spawnSync(process.execPath,['scripts/check-storefront-fixes.mjs',root],{encoding:'utf8'});
+assert.equal(fixes.status,0,fixes.stderr||fixes.error?.message);
+console.log(fixes.stdout.trim());

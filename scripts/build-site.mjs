@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {buildManualInstaller} from './build-manual-installer.mjs';
 
 const [sourceArg, outputArg] = process.argv.slice(2);
 if (!sourceArg || !outputArg) throw new Error('Usage: build-site.mjs SOURCE OUTPUT');
@@ -35,7 +36,7 @@ function replaceRequired(s, old, replacement) {
 // Version the module graph together so cached modules cannot retain old image handling.
 function versionImports(s) {
   return s.replace(/(["'])(\.{1,2}\/[^"'\s]+?\.m?js)(\?[^"'\s]*)?\1/g,
-    (_,quote,filename,query)=>quote+filename+(query?query+'&':'?')+'brand=20270101h'+quote);
+    (_,quote,filename,query)=>quote+filename+(query?query+'&':'?')+'brand=20270101i'+quote);
 }
 function rewrite(dir) {
   for (const e of fs.readdirSync(dir,{withFileTypes:true})) {
@@ -56,20 +57,20 @@ write(logicPath,logic);
 
 const showroom=read(path.join(source,'showroom.html'))
   .replaceAll('./industry-preview/','../industry-preview/')
-  .replaceAll('showroom-boot-v47.js"','showroom-boot-v47.js?v=brand20270101h"')
+  .replaceAll('showroom-boot-v47.js"','showroom-boot-v47.js?v=brand20270101i"')
   .replaceAll('href="css/','href="../css/');
 write(path.join(demos,'pos','index.html'),versionImports(showroom));
 const showcase=read(path.join(source,'industry-preview','showcase.html'))
   .replaceAll('href="css/','href="industry-preview/css/')
   .replaceAll('src="js/','src="industry-preview/js/')
-  .replaceAll('v=client31','v=brand20270101h');
+  .replaceAll('v=client31','v=brand20270101i');
 write(path.join(demos,'index.html'),showcase);
 const showcaseJs=path.join(demos,'industry-preview','js','showcase.js');
 let sj=read(showcaseJs);
 sj=replaceRequired(sj,"'../showroom.html?industry='","'pos/?industry='");
 sj=sj.split('\n').filter(l=>!l.includes("const source=document.createElement('a')")).join('\n')
   .replace(',...(meta.sourceUrl?[source]:[])','');
-write(showcaseJs,sj.replaceAll('v=client31','v=brand20270101h'));
+write(showcaseJs,sj.replaceAll('v=client31','v=brand20270101i'));
 // The preview uses the same template as the downloadable storefront.
 const templatePath=path.join(demos,'storefront-visit-v47.html');
 let template=read(templatePath);
@@ -79,11 +80,29 @@ const wordEnd=template.indexOf('function render(){',wordStart);
 if(wordStart<0 || wordEnd<0) throw new Error('Store quote export contract changed');
 template=template.slice(0,wordStart)+read(path.join(root,'scripts','storefront-quote-docx.js'))+'\n'+template.slice(wordEnd);
 template=replaceRequired(template,'Download DOC','Download Word (.docx)');
+const copyStart=template.indexOf("$('sqCopy').onclick=async()=>{");
+const copyEnd=template.indexOf("$('quoteRequestForm').onsubmit=",copyStart);
+if(copyStart<0||copyEnd<0)throw Error('Quote copy handler changed');
+const copyHandler=`$('sqCopy').onclick=async()=>{
+ const txt=sqText(quoteDraft),dialog=$('quoteDialog'),status=$('sqStatus');
+ const ok=await copyStoreText(txt,dialog);
+ status.textContent=ok?'Quote copied.':'Copy unavailable. Select the details below.';
+ let field=$('quoteCopyFallback');
+ if(!ok){if(!field){field=el('textarea');field.id='quoteCopyFallback';field.readOnly=true;field.setAttribute('aria-label','Quote text to copy');status.after(field);}
+ field.value=txt;field.focus();field.select();}
+ else if(field)field.remove();
+};
+`;
+template=template.slice(0,copyStart)+copyHandler+template.slice(copyEnd);
+template=replaceRequired(template,'</head>','<style>'+read(path.join(root,'scripts','storefront-polish.css'))+'</style></head>');
+template=replaceRequired(template,'function buildQuoteDocx(',read(path.join(root,'scripts','storefront-clipboard.js'))+'\nfunction buildQuoteDocx(');
 write(templatePath,template);
+buildManualInstaller(source,output);
+write(path.join(output,'install','pos','storefront-visit-v47.html'),template);
 if (!template.includes('async function api(') || !template.includes('const money=')) throw new Error('Incompatible storefront template');
 const studioPath=path.join(demos,'industry-preview','js','showroom-storefront-v47.js');
 let studio=read(studioPath);
-studio=replaceRequired(studio,'../../storefront-visit-v47.html','../../storefront-visit-v47.html?v=20270101h');
+studio=replaceRequired(studio,'../../storefront-visit-v47.html','../../storefront-visit-v47.html?v=20270101i');
 const previewStart=studio.indexOf('  function preview(){');
 const previewEnd=studio.indexOf('  configure();',previewStart);
 if (previewStart<0 || previewEnd<0) throw new Error('Storefront studio contract changed');
@@ -97,7 +116,11 @@ theme=replaceRequired(theme,'u=new URL(url);','u=new URL(url,location.origin);')
 theme=replaceRequired(theme,'const approved=u.protocol==="https:" && u.hostname==="deebong.github.io" &&\n    u.pathname.startsWith("/POS-v3-staging/industry-preview/assets/");',
   'const approved=(u.origin===location.origin && /^\\/demos\\/industry-preview\\/assets\\/[a-z0-9_-]+\\/[a-z0-9_-]+\\.(?:jpe?g|png|webp|gif)$/i.test(u.pathname)) || (u.protocol==="https:" && u.hostname==="deebong.github.io" && u.pathname.startsWith("/POS-v3-staging/industry-preview/assets/"));');
 theme=replaceRequired(theme,"result[i].imageUrl=await cache.get(url);","result[i].imageUrl=await cache.get(url); if(result[i].imageUrl.startsWith('/demos/')) result[i].imageUrl=new URL(result[i].imageUrl,location.origin).href;");
+const slipStart=theme.indexOf('function showRequestSlip(row){'),slipEnd=theme.indexOf('async function api(action,data={})',slipStart);
+if(slipStart<0||slipEnd<0)throw Error('Request slip contract changed');
+theme=theme.slice(0,slipStart)+read(path.join(root,'scripts','storefront-request-slip.txt'))+'\n'+theme.slice(slipEnd);
 write(themePath,theme);
+write(path.join(output,'install','pos','js','storefront-theme.js'),theme);
 const boot=path.join(demos,'industry-preview','js','showroom-boot-v47.js');
 let bs=read(boot);
 bs=replaceRequired(bs,"new URL('showcase.html',base)","new URL('../',base)");
