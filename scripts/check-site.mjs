@@ -61,3 +61,5 @@ assert.ok(!preview.includes('QA <store>'));
 console.log('Full-page storefront template, image and export checks passed.');
 
 assert.ok(template.includes('industry-preview\\/assets\\/'), 'Preview template must accept bundled images');
+
+assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v47.html?v=20270101g'), 'Version the fetched template');

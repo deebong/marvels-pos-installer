@@ -35,7 +35,7 @@ function replaceRequired(s, old, replacement) {
 // Version the module graph together so cached modules cannot retain old image handling.
 function versionImports(s) {
   return s.replace(/(["'])(\.{1,2}\/[^"'\s]+?\.m?js)(\?[^"'\s]*)?\1/g,
-    (_,quote,filename,query)=>quote+filename+(query?query+'&':'?')+'brand=20270101f'+quote);
+    (_,quote,filename,query)=>quote+filename+(query?query+'&':'?')+'brand=20270101g'+quote);
 }
 function rewrite(dir) {
   for (const e of fs.readdirSync(dir,{withFileTypes:true})) {
@@ -56,20 +56,20 @@ write(logicPath,logic);
 
 const showroom=read(path.join(source,'showroom.html'))
   .replaceAll('./industry-preview/','../industry-preview/')
-  .replaceAll('showroom-boot-v47.js"','showroom-boot-v47.js?v=brand20270101f"')
+  .replaceAll('showroom-boot-v47.js"','showroom-boot-v47.js?v=brand20270101g"')
   .replaceAll('href="css/','href="../css/');
 write(path.join(demos,'pos','index.html'),versionImports(showroom));
 const showcase=read(path.join(source,'industry-preview','showcase.html'))
   .replaceAll('href="css/','href="industry-preview/css/')
   .replaceAll('src="js/','src="industry-preview/js/')
-  .replaceAll('v=client31','v=brand20270101f');
+  .replaceAll('v=client31','v=brand20270101g');
 write(path.join(demos,'index.html'),showcase);
 const showcaseJs=path.join(demos,'industry-preview','js','showcase.js');
 let sj=read(showcaseJs);
 sj=replaceRequired(sj,"'../showroom.html?industry='","'pos/?industry='");
 sj=sj.split('\n').filter(l=>!l.includes("const source=document.createElement('a')")).join('\n')
   .replace(',...(meta.sourceUrl?[source]:[])','');
-write(showcaseJs,sj.replaceAll('v=client31','v=brand20270101f'));
+write(showcaseJs,sj.replaceAll('v=client31','v=brand20270101g'));
 // The preview uses the same template as the downloadable storefront.
 const templatePath=path.join(demos,'storefront-visit-v47.html');
 let template=read(templatePath);
@@ -78,6 +78,7 @@ write(templatePath,template);
 if (!template.includes('async function api(') || !template.includes('const money=')) throw new Error('Incompatible storefront template');
 const studioPath=path.join(demos,'industry-preview','js','showroom-storefront-v47.js');
 let studio=read(studioPath);
+studio=replaceRequired(studio,'../../storefront-visit-v47.html','../../storefront-visit-v47.html?v=20270101g');
 const previewStart=studio.indexOf('  function preview(){');
 const previewEnd=studio.indexOf('  configure();',previewStart);
 if (previewStart<0 || previewEnd<0) throw new Error('Storefront studio contract changed');
