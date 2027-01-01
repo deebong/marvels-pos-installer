@@ -12,13 +12,12 @@
       const {id,text}=event.data;
       if(typeof id!=="string" || !/^copy-[a-z0-9]+$/.test(id) || typeof text!=="string" || !text || text.length>100000)return;
       let ok=false;
-      try{await navigator.clipboard.writeText(text);ok=true;}catch{
-        const field=document.createElement("textarea");field.value=text;
-        field.style.cssText="position:fixed;left:12px;bottom:12px;width:2px;height:2px;opacity:.01";
-        dialog.append(field);
-        try{field.focus();field.select();field.setSelectionRange(0,text.length);ok=document.execCommand("copy")===true;}catch{}
-        field.remove();frame.focus();
-      }
+      const field=document.createElement("textarea");field.value=text;
+      field.style.cssText="position:fixed;left:12px;bottom:12px;width:2px;height:2px;opacity:.01";
+      dialog.append(field);
+      try{field.focus();field.select();field.setSelectionRange(0,text.length);ok=document.execCommand("copy")===true;}catch{}
+      field.remove();frame.focus();
+      if(!ok){try{await navigator.clipboard.writeText(text);ok=true;}catch{}}
       event.source.postMessage({type:"marvels-copy-result",id,ok},"*");
     };
     window.addEventListener("message",copyRequest);
