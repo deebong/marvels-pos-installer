@@ -55,7 +55,7 @@ const showcaseJs=path.join(demos,'industry-preview','js','showcase.js');
 let sj=read(showcaseJs);
 sj=replaceRequired(sj,"'../showroom.html?industry='","'pos/?industry='");
 sj=sj.split('\n').filter(l=>!l.includes("const source=document.createElement('a')")).join('\n')
-  .replace('...(meta.sourceUrl?[source]:[])','');
+  .replace(',...(meta.sourceUrl?[source]:[])','');
 write(showcaseJs,sj);
 const boot=path.join(demos,'industry-preview','js','showroom-boot-v47.js');
 let bs=read(boot);

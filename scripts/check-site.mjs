@@ -31,3 +31,10 @@ for (const id of ['grocery','oil','cosmetics','clothing','drone','computer','who
   }
 }
 console.log('All catalog images resolve to local files.');
+
+const {spawnSync} = await import('node:child_process');
+for (const file of ['demos/industry-preview/js/showcase.js','demos/industry-preview/js/showroom-boot-v47.js']) {
+  const result = spawnSync(process.execPath,['--input-type=module','--check'],{input:read(file),encoding:'utf8'});
+  assert.equal(result.status,0,file+': '+result.stderr);
+}
+console.log('Modified demo scripts pass JavaScript syntax checks.');
