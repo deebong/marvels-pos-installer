@@ -59,3 +59,5 @@ const preview=offlineStoreHtml(template,{name:'QA <store>',industry:'grocery',pr
 assert.ok(preview.includes(sample.imageUrl) && preview.includes('OFFLINE_STORE='));
 assert.ok(!preview.includes('QA <store>'));
 console.log('Full-page storefront template, image and export checks passed.');
+
+assert.ok(template.includes('industry-preview\\/assets\\/'), 'Preview template must accept bundled images');
