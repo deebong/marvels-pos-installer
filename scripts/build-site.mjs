@@ -1,0 +1,82 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const [sourceArg, outputArg] = process.argv.slice(2);
+if (!sourceArg || !outputArg) throw new Error('Usage: build-site.mjs SOURCE OUTPUT');
+const root = process.cwd();
+const source = path.resolve(sourceArg);
+const output = path.resolve(outputArg);
+if (output === root || output === source || output.startsWith(source + path.sep)) throw new Error('Unsafe output path');
+if (fs.existsSync(output)) throw new Error('Output must be a new directory');
+fs.mkdirSync(output, {recursive:true});
+function copy(from, to) {
+  fs.mkdirSync(path.dirname(to), {recursive:true});
+  fs.cpSync(from, to, {recursive:true});
+}
+for (const name of ['index.html','landing.css','landing.js','site.css','mark.svg','CNAME','install','docs','client-discovery.html']) {
+  copy(path.join(root,name), path.join(output,name));
+}
+const demos = path.join(output,'demos');
+fs.mkdirSync(demos, {recursive:true});
+for (const name of ['css','js','data','icons','vendor']) copy(path.join(source,name),path.join(demos,name));
+for (const name of ['css','js','data','icons','vendor','assets']) {
+  copy(path.join(source,'industry-preview',name),path.join(demos,'industry-preview',name));
+}
+for (const name of ['quote.html','storefront.html','manifest.webmanifest','sw.js']) {
+  if (fs.existsSync(path.join(source,name))) copy(path.join(source,name),path.join(demos,name));
+}
+function read(p) { return fs.readFileSync(p,'utf8'); }
+function write(p,s) { fs.mkdirSync(path.dirname(p),{recursive:true}); fs.writeFileSync(p,s); }
+function replaceRequired(s, old, replacement) {
+  if (!s.includes(old)) throw new Error('Source contract changed: '+old);
+  return s.replaceAll(old,replacement);
+}
+// Move existing catalog image references onto the branded origin.
+function rewrite(dir) {
+  for (const e of fs.readdirSync(dir,{withFileTypes:true})) {
+    const p=path.join(dir,e.name);
+    if(e.isDirectory()) rewrite(p);
+    else if (/\.(js|mjs|css|html|json|webmanifest)$/i.test(e.name)) {
+      const s=read(p).replaceAll('https://deebong.github.io/POS-v3-staging/','/demos/');
+      fs.writeFileSync(p,s);
+    }
+  }
+}
+rewrite(demos);
+const showroom=read(path.join(source,'showroom.html'))
+  .replaceAll('./industry-preview/','../industry-preview/')
+  .replaceAll('href="css/','href="../css/');
+write(path.join(demos,'pos','index.html'),showroom);
+const showcase=read(path.join(source,'industry-preview','showcase.html'))
+  .replaceAll('href="css/','href="industry-preview/css/')
+  .replaceAll('src="js/','src="industry-preview/js/');
+write(path.join(demos,'index.html'),showcase);
+const showcaseJs=path.join(demos,'industry-preview','js','showcase.js');
+let sj=read(showcaseJs);
+sj=replaceRequired(sj,"'../showroom.html?industry='","'pos/?industry='");
+sj=sj.split('\n').filter(l=>!l.includes("const source=document.createElement('a')")).join('\n')
+  .replace('...(meta.sourceUrl?[source]:[])','');
+write(showcaseJs,sj);
+const boot=path.join(demos,'industry-preview','js','showroom-boot-v47.js');
+let bs=read(boot);
+bs=replaceRequired(bs,"new URL('showcase.html',base)","new URL('../',base)");
+bs=bs.split('\n').filter(l=>!l.includes('const source=document.createElement')).join('\n')
+  .replace('toolbar.append(label,source,all,goLive,workbook,reset)','toolbar.append(label,all,goLive,workbook,reset)');
+write(boot,bs);
+// Select a real local product image for each industry card where available.
+const names={dailymart:'DailyMart supermarket',villagefresh:'VillageFresh dry fruits & nuts',grocery:'Grocery store',oil:'Oil mill',cosmetics:'Cosmetics store',clothing:'Clothing retail',drone:'Drone accessories',computer:'PC & laptop hardware',wholesale:'Computer accessories wholesale',refurbished:'Refurbished workstations',restaurant:'Restaurant'};
+const accents={dailymart:'#19734d',villagefresh:'#88602d',grocery:'#16835d',oil:'#a66b16',cosmetics:'#ad477a',clothing:'#8059a5',drone:'#2764c5',computer:'#3659b8',wholesale:'#147b89',refurbished:'#42566d',restaurant:'#c35c3d'};
+const meta={};
+for (const [id,name] of Object.entries(names)) {
+  const catalogId=['dailymart','villagefresh'].includes(id)?'grocery':id;
+  const catalogFile=path.join(demos,'industry-preview','js','data',catalogId+'-catalog.js');
+  const catalog=read(catalogFile);
+  const start=catalog.indexOf(' = ');
+  const rows=JSON.parse(catalog.slice(start+3).trim().replace(/;$/,''));
+  const match=rows.find(r=>typeof r[3]==='string' && r[3].startsWith('/demos/industry-preview/assets/') && (id!=='villagefresh'||/cashew|almond|raisin/i.test(r[1])));
+  if(!match || !fs.existsSync(path.join(output,match[3].slice(1)))) throw new Error('Missing matching demo image: '+id);
+  meta[id]={name,accent:accents[id],image:match[3],sourceName:'',sourceUrl:'',productCount:id==='dailymart'?3000:120};
+}
+write(path.join(demos,'industry-preview','js','showcase-meta.js'),'export const showcaseMeta = '+JSON.stringify(meta,null,2)+';\n');
+console.log('Built branded site and '+Object.keys(meta).length+' industry demos.');
+
