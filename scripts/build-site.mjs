@@ -32,22 +32,33 @@ function replaceRequired(s, old, replacement) {
   return s.replaceAll(old,replacement);
 }
 // Move existing catalog image references onto the branded origin.
+// Version the module graph together so cached modules cannot retain old image handling.
+function versionImports(s) {
+  return s.replace(/(["'])(\.{1,2}\/[^"'\s]+?\.m?js)(\?[^"'\s]*)?\1/g,
+    (_,quote,filename,query)=>quote+filename+(query?query+'&':'?')+'brand=20270101d'+quote);
+}
 function rewrite(dir) {
   for (const e of fs.readdirSync(dir,{withFileTypes:true})) {
     const p=path.join(dir,e.name);
     if(e.isDirectory()) rewrite(p);
     else if (/\.(js|mjs|css|html|json|webmanifest)$/i.test(e.name)) {
-      const s=read(p).replaceAll('https://deebong.github.io/POS-v3-staging/','/demos/');
+      let s=read(p).replaceAll('https://deebong.github.io/POS-v3-staging/','/demos/');
+      if (/\.(m?js|html)$/i.test(e.name)) s=versionImports(s);
       fs.writeFileSync(p,s);
     }
   }
 }
 rewrite(demos);
+const logicPath=path.join(demos,'industry-preview','js','data','logic.js');
+let logic=read(logicPath);
+logic=replaceRequired(logic,'  if (!s) return "";\n  if (/^direct-image:', '  if (!s) return "";\n  if (/^\\/demos\\/industry-preview\\/assets\\/[a-z0-9_-]+\\/[a-z0-9_-]+\\.(?:jpe?g|png|webp|gif)$/i.test(s)) return s;\n  if (/^direct-image:');
+write(logicPath,logic);
+
 const showroom=read(path.join(source,'showroom.html'))
   .replaceAll('./industry-preview/','../industry-preview/')
   .replaceAll('showroom-boot-v47.js"','showroom-boot-v47.js?v=brand20270101c"')
   .replaceAll('href="css/','href="../css/');
-write(path.join(demos,'pos','index.html'),showroom);
+write(path.join(demos,'pos','index.html'),versionImports(showroom));
 const showcase=read(path.join(source,'industry-preview','showcase.html'))
   .replaceAll('href="css/','href="industry-preview/css/')
   .replaceAll('src="js/','src="industry-preview/js/')

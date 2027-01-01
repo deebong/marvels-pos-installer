@@ -38,3 +38,9 @@ for (const file of ['demos/industry-preview/js/showcase.js','demos/industry-prev
   assert.equal(result.status,0,file+': '+result.stderr);
 }
 console.log('Modified demo scripts pass JavaScript syntax checks.');
+
+const {pathToFileURL} = await import('node:url');
+const {safeImageUrl} = await import(pathToFileURL(path.join(root,'demos/industry-preview/js/data/logic.js')));
+assert.equal(safeImageUrl('/demos/industry-preview/assets/grocery/001.jpg'),'/demos/industry-preview/assets/grocery/001.jpg');
+for (const bad of ['//evil.example/a.jpg','/demos/industry-preview/assets/../secret.jpg','/demos/industry-preview/assets/grocery/%2e%2e.jpg','javascript:alert(1)']) assert.equal(safeImageUrl(bad),'',bad);
+console.log('Branded image URL authorization checks passed.');
