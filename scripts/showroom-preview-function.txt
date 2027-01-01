@@ -1,0 +1,29 @@
+  function preview(){
+    // A viewport-sized dialog keeps the storefront at the device's real width.
+    const dialog=document.createElement("dialog");
+    dialog.addEventListener("keydown",event=>event.stopPropagation());
+    dialog.setAttribute("aria-label","Full-page storefront preview");
+    dialog.style.cssText="position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:#173537;overflow:hidden";
+    dialog.innerHTML='<div style="height:100%;display:flex;flex-direction:column"><header style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #dce7e7;background:#fff"><strong>Storefront preview</strong><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-outline" data-full>Fullscreen</button><button type="button" class="btn btn-outline" data-back>Back to setup</button><button type="button" class="btn btn-primary" data-download>Download index.html</button></div></header><iframe title="Storefront preview" sandbox="allow-scripts allow-forms allow-downloads allow-popups allow-modals" style="display:block;width:100%;flex:1;min-height:0;border:0;background:white"></iframe></div>';
+    const frame=dialog.querySelector("iframe");
+    frame.srcdoc=html;
+    const full=dialog.querySelector("[data-full]"), back=dialog.querySelector("[data-back]"), download=dialog.querySelector("[data-download]");
+    full.hidden=!document.fullscreenEnabled;
+    full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await dialog.requestFullscreen();}catch{toast("Browser fullscreen is unavailable; the preview still fills the page.","warn");}};
+    const syncFullscreen=()=>{full.textContent=document.fullscreenElement===dialog?"Exit fullscreen":"Fullscreen";};
+    document.addEventListener("fullscreenchange",syncFullscreen);
+    back.onclick=()=>dialog.close();
+    download.onclick=async()=>{
+      download.disabled=true;download.textContent="Preparing images…";
+      try{await build(true);downloadStoreHtml(html,name);}catch(err){toast(err.message,"error");}
+      finally{download.disabled=false;download.textContent="Download index.html";}
+    };
+    dialog.addEventListener("close",()=>{
+      document.removeEventListener("fullscreenchange",syncFullscreen);
+      if(document.fullscreenElement===dialog)document.exitFullscreen().catch(()=>{});
+      dialog.remove();
+      const button=modal.$("[data-preview]");if(button){button.disabled=false;button.focus();}
+    },{once:true});
+    document.body.append(dialog);
+    dialog.showModal();
+  }

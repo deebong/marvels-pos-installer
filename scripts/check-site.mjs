@@ -44,3 +44,18 @@ const {safeImageUrl} = await import(pathToFileURL(path.join(root,'demos/industry
 assert.equal(safeImageUrl('/demos/industry-preview/assets/grocery/001.jpg'),'/demos/industry-preview/assets/grocery/001.jpg');
 for (const bad of ['//evil.example/a.jpg','/demos/industry-preview/assets/../secret.jpg','/demos/industry-preview/assets/grocery/%2e%2e.jpg','javascript:alert(1)']) assert.equal(safeImageUrl(bad),'',bad);
 console.log('Branded image URL authorization checks passed.');
+
+for (const file of ['demos/industry-preview/js/showroom-storefront-v47.js','demos/industry-preview/js/storefront-theme.js']) {
+  const result=spawnSync(process.execPath,['--input-type=module','--check'],{input:read(file),encoding:'utf8'});
+  assert.equal(result.status,0,file+': '+result.stderr);
+}
+const template=read('demos/storefront-visit-v47.html');
+assert.ok(template.includes('async function api(') && template.includes('const money='));
+const {preparePublicProducts,offlineStoreHtml}=await import(pathToFileURL(path.join(root,'demos/industry-preview/js/storefront-theme.js')));
+const sample={id:1,name:'Test item',sku:'TEST-1',category:'Food',price:10,stock:5,imageUrl:'/demos/industry-preview/assets/grocery/001.jpg'};
+assert.equal(preparePublicProducts([sample])[0].imageUrl,sample.imageUrl);
+assert.equal(preparePublicProducts([{...sample,imageUrl:'//evil.example/a.jpg'}])[0].imageUrl,'');
+const preview=offlineStoreHtml(template,{name:'QA <store>',industry:'grocery',products:[sample]});
+assert.ok(preview.includes(sample.imageUrl) && preview.includes('OFFLINE_STORE='));
+assert.ok(!preview.includes('QA <store>'));
+console.log('Full-page storefront template, image and export checks passed.');
