@@ -45,18 +45,20 @@ function rewrite(dir) {
 rewrite(demos);
 const showroom=read(path.join(source,'showroom.html'))
   .replaceAll('./industry-preview/','../industry-preview/')
+  .replaceAll('showroom-boot-v47.js"','showroom-boot-v47.js?v=brand20270101c"')
   .replaceAll('href="css/','href="../css/');
 write(path.join(demos,'pos','index.html'),showroom);
 const showcase=read(path.join(source,'industry-preview','showcase.html'))
   .replaceAll('href="css/','href="industry-preview/css/')
-  .replaceAll('src="js/','src="industry-preview/js/');
+  .replaceAll('src="js/','src="industry-preview/js/')
+  .replaceAll('v=client31','v=brand20270101c');
 write(path.join(demos,'index.html'),showcase);
 const showcaseJs=path.join(demos,'industry-preview','js','showcase.js');
 let sj=read(showcaseJs);
 sj=replaceRequired(sj,"'../showroom.html?industry='","'pos/?industry='");
 sj=sj.split('\n').filter(l=>!l.includes("const source=document.createElement('a')")).join('\n')
   .replace(',...(meta.sourceUrl?[source]:[])','');
-write(showcaseJs,sj);
+write(showcaseJs,sj.replaceAll('v=client31','v=brand20270101c'));
 const boot=path.join(demos,'industry-preview','js','showroom-boot-v47.js');
 let bs=read(boot);
 bs=replaceRequired(bs,"new URL('showcase.html',base)","new URL('../',base)");
