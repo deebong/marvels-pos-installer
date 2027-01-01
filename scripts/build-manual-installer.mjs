@@ -28,7 +28,17 @@ export function buildManualInstaller(source,output){
   Object.defineProperty(window,'sessionStorage',{value:scoped(session)});
  })();
  </script>`;
- write('index.html',replace(read('index.html'),'<head>','<head>'+namespace));
+ write('index.html',replace(replace(read('index.html'),'<head>','<head>'+"<script>if(new URLSearchParams(location.search).get(\"setupMode\")===\"manual\")document.documentElement.classList.add(\"manual-setup-boot\",\"manual-setup-active\");</script><style>html.manual-setup-boot .app{visibility:hidden}html.manual-setup-boot:before{content:\"Opening installer…\";position:fixed;inset:0;display:grid;place-items:center;background:#f8fafc;color:#334155;font:500 16px system-ui;z-index:99999}html.manual-setup-active .setup-ui{position:fixed;inset:0;z-index:9999;overflow:auto}</style>"+namespace),'js/app.js?v=quote46','js/app.js?v=manual-entry-v2'));
+ // An explicit Install POS entry must mount the wizard even when a local
+ // installation marker exists. Do not show the app shell while it boots.
+ let app=read('js/app.js');
+ app=replace(app,'const installation = await checkInstallation();',
+  'const manualEntry = new URLSearchParams(location.search).get("setupMode") === "manual";\n  const installation = manualEntry ? { installed: false } : await checkInstallation();');
+ app=replace(app,'await showInstallationWizard(bootView);',
+  'await showInstallationWizard(bootView);\n    document.documentElement.classList.remove("manual-setup-boot");');
+ app=replace(app,'window.addEventListener("installation:complete", () => { navigate(); resolve(); }, { once: true });',
+  'window.addEventListener("installation:complete", () => { if (manualEntry) { const u = new URL(location.href); u.searchParams.delete("setupMode"); history.replaceState(null,"",u); document.documentElement.classList.remove("manual-setup-active"); } navigate(); resolve(); }, { once: true });');
+ write('js/app.js',app);
  let idb=read('js/data/idb.js');
  idb=replace(idb,'const DB_NAME = "marvels-pos";','const DB_NAME = "marvels-pos-manual-v1";');
  idb=replace(idb,'const LEGACY_DB_NAME = ["fresh", "mart-pos"].join("");','const LEGACY_DB_NAME = "marvels-pos-manual-no-legacy";');
@@ -56,7 +66,7 @@ export function buildManualInstaller(source,output){
  settings=replace(settings,formRead,formRead+'\n    delete v.upiDefault; // UI-only radio index.');
  write('js/settings.js',settings);
  let sw=read('sw.js');
- sw=replace(sw,'const VERSION = "marvels-storefront-v47";','const VERSION = "marvels-auto-install-v1";');
+ sw=replace(sw,'const VERSION = "marvels-storefront-v47";','const VERSION = "marvels-auto-install-v2";');
  sw=replace(sw,'const CACHE = `marvels-pos-${VERSION}`;','const CACHE = `marvels-manual-pos-${VERSION}`;');
  sw=replace(sw,'const FONT_CACHE = "marvels-pos-fonts";','const FONT_CACHE = "marvels-manual-pos-fonts";');
  sw=replace(sw,'const IMG_CACHE = "marvels-pos-images";','const IMG_CACHE = "marvels-manual-pos-images";');
