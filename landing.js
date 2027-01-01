@@ -41,7 +41,7 @@
       const [name, detail] = industries[key];
       title.textContent = name;
       description.textContent = detail;
-      link.href = "https://deebong.github.io/POS-v3-staging/showroom.html?industry=" + encodeURIComponent(key) + "#/dashboard";
+      link.href = "/demos/pos/?industry=" + encodeURIComponent(key) + "#/dashboard";
       link.firstChild.textContent = "Open " + name + " POS ";
       const panel = document.querySelector(".industry-detail");
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches && panel.animate) {
@@ -78,4 +78,5 @@
   }));
   updateTotal();
 })();
+
 
