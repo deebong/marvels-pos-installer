@@ -80,3 +80,14 @@ const fixes=spawnSync(process.execPath,['scripts/check-storefront-fixes.mjs',roo
 assert.equal(fixes.status,0,fixes.stderr||fixes.error?.message);
 console.log(fixes.stdout.trim());
 
+
+ // The installer entry must open the wizard directly and never expose the POS shell first.
+ const installerPage=read('install/index.html');
+ assert.ok(installerPage.includes('>Install POS</a>') && installerPage.includes('/install/pos/?setupMode=manual'));
+ assert.ok(!installerPage.includes('Start manual setup'));
+ const manualIndex=read('install/pos/index.html');
+ const manualApp=read('install/pos/js/app.js');
+ assert.ok(manualIndex.includes('manual-setup-boot') && manualIndex.includes('manual-entry-v2'));
+ assert.ok(manualApp.includes('manualEntry ? { installed: false } : await checkInstallation()'));
+ assert.ok(manualApp.includes('classList.remove("manual-setup-boot")'));
+ console.log('Installer entry and startup visibility checks passed.');
