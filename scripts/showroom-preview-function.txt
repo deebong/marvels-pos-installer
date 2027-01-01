@@ -6,6 +6,22 @@
     dialog.style.cssText="position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:#173537;overflow:hidden";
     dialog.innerHTML='<div style="height:100%;display:flex;flex-direction:column"><header style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #dce7e7;background:#fff"><strong>Storefront preview</strong><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-outline" data-full>Fullscreen</button><button type="button" class="btn btn-outline" data-back>Back to setup</button><button type="button" class="btn btn-primary" data-download>Download index.html</button></div></header><iframe title="Storefront preview" sandbox="allow-scripts allow-forms allow-downloads allow-popups allow-modals" style="display:block;width:100%;flex:1;min-height:0;border:0;background:white"></iframe></div>';
     const frame=dialog.querySelector("iframe");
+    // Clipboard access in the opaque sandbox is delegated to this preview host.
+    const copyRequest=async event=>{
+      if(event.source!==frame.contentWindow || event.data?.type!=="marvels-copy-text")return;
+      const {id,text}=event.data;
+      if(typeof id!=="string" || !/^copy-[a-z0-9]+$/.test(id) || typeof text!=="string" || !text || text.length>100000)return;
+      let ok=false;
+      try{await navigator.clipboard.writeText(text);ok=true;}catch{
+        const field=document.createElement("textarea");field.value=text;
+        field.style.cssText="position:fixed;left:12px;bottom:12px;width:2px;height:2px;opacity:.01";
+        dialog.append(field);
+        try{field.focus();field.select();field.setSelectionRange(0,text.length);ok=document.execCommand("copy")===true;}catch{}
+        field.remove();frame.focus();
+      }
+      event.source.postMessage({type:"marvels-copy-result",id,ok},"*");
+    };
+    window.addEventListener("message",copyRequest);
     frame.srcdoc=html;
     const full=dialog.querySelector("[data-full]"), back=dialog.querySelector("[data-back]"), download=dialog.querySelector("[data-download]");
     full.hidden=!document.fullscreenEnabled;
@@ -20,6 +36,7 @@
     };
     dialog.addEventListener("close",()=>{
       document.removeEventListener("fullscreenchange",syncFullscreen);
+      window.removeEventListener("message",copyRequest);
       if(document.fullscreenElement===dialog)document.exitFullscreen().catch(()=>{});
       dialog.remove();
       const button=modal.$("[data-preview]");if(button){button.disabled=false;button.focus();}

@@ -33,4 +33,14 @@ assert.equal(await copy('Quote QT-123\nItem ₹20',dialog),true);
 assert.equal(seen,'Quote QT-123\nItem ₹20');assert.ok(removed);
 document.execCommand=()=>false;
 assert.equal(await copy('Quote',dialog),false);
+const preview=fs.readFileSync('scripts/showroom-preview-function.txt','utf8');
+assert.ok(preview.includes('event.source!==frame.contentWindow'));
+assert.ok(preview.includes('window.removeEventListener("message",copyRequest)'));
+let listener,requested;
+const parent={postMessage(message){requested=message;queueMicrotask(()=>listener({source:parent,data:{type:'marvels-copy-result',id:message.id,ok:true}}));}};
+const child={parent,addEventListener(type,fn){listener=fn;},removeEventListener(){listener=null;}};
+const bridge=vm.runInNewContext(helper+'\ncopyStoreText',{window:child,location:{origin:'null'},navigator:{},document,
+ setTimeout,clearTimeout,Math,Promise});
+assert.equal(await bridge('Quote QT-456',dialog),true);
+assert.equal(requested.text,'Quote QT-456');
 console.log('Storefront clipboard fallback, request layout and isolated manual installer contracts passed.');
