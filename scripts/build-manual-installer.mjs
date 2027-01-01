@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -65,8 +66,13 @@ export function buildManualInstaller(source,output){
  const formRead='    v.receiptCustomerPhone = form.querySelector(\'[name="receiptCustomerPhone"]\')?.checked ? "true" : "false";';
  settings=replace(settings,formRead,formRead+'\n    delete v.upiDefault; // UI-only radio index.');
  write('js/settings.js',settings);
+ // Apply only to the reviewed, pinned catalog source.
+ const catalog=read('js/demo-catalog-ui.js');
+ const blob=createHash('sha1').update('blob '+Buffer.byteLength(catalog)+'\0').update(catalog).digest('hex');
+ if(blob!=='ba32d46814f17ac766316b0bfc1729ed809a68cc')throw Error('Catalog source changed; review direct Sheets patch');
+ write('js/demo-catalog-ui.js',fs.readFileSync(new URL('../patches/demo-catalog-ui-direct-v1.js',import.meta.url),'utf8'));
  let sw=read('sw.js');
- sw=replace(sw,'const VERSION = "marvels-storefront-v47";','const VERSION = "marvels-auto-install-v3";');
+ sw=replace(sw,'const VERSION = "marvels-storefront-v47";','const VERSION = "marvels-auto-install-v4";');
  sw=replace(sw,'const CACHE = `marvels-pos-${VERSION}`;','const CACHE = `marvels-manual-pos-${VERSION}`;');
  sw=replace(sw,'const FONT_CACHE = "marvels-pos-fonts";','const FONT_CACHE = "marvels-manual-pos-fonts";');
  sw=replace(sw,'const IMG_CACHE = "marvels-pos-images";','const IMG_CACHE = "marvels-manual-pos-images";');
