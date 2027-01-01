@@ -13,8 +13,8 @@ assert.ok(theme.includes('request-action-grid') && theme.includes('Copy details'
 assert.ok(!theme.includes('label.textContent="Request details"'));
 new vm.Script(template.match(/<script>([\s\S]*?)<\/script>/)[1]);
 const installer=read('install/index.html');
-assert.ok(installer.includes('https://onboarding.marvels.pro/direct/index.php'));
-assert.ok(installer.includes('/install/pos/?setupMode=manual'));
+assert.ok(!installer.includes('https://onboarding.marvels.pro/direct/index.php'));
+assert.ok(installer.includes('/install/pos/?setupMode=install'));
 const wizard=read('install/pos/js/installation.js');
 assert.ok(wizard.includes('https://onboarding.marvels.pro/direct/index.php'));
 assert.ok(wizard.includes('value="auto" checked'));

@@ -83,11 +83,12 @@ console.log(fixes.stdout.trim());
 
  // The installer entry must open the wizard directly and never expose the POS shell first.
  const installerPage=read('install/index.html');
- assert.ok(installerPage.includes('>Install POS</a>') && installerPage.includes('/install/pos/?setupMode=manual'));
- assert.ok(!installerPage.includes('Start manual setup'));
+ assert.ok(installerPage.includes('>Install POS</a>') && installerPage.includes('/install/pos/?setupMode=install'));
+ assert.ok(!installerPage.includes('Start manual setup') && !installerPage.includes('Automatic setup with Google'));
+ assert.ok(read('install/pos/js/installation.js').includes('Welcome to Marvels POS.'));
  const manualIndex=read('install/pos/index.html');
  const manualApp=read('install/pos/js/app.js');
- assert.ok(manualIndex.includes('manual-setup-boot') && manualIndex.includes('manual-entry-v2'));
+ assert.ok(manualIndex.includes('manual-setup-boot') && manualIndex.includes('manual-entry-v3'));
  assert.ok(manualApp.includes('manualEntry ? { installed: false } : await checkInstallation()'));
  assert.ok(manualApp.includes('classList.remove("manual-setup-boot")'));
  console.log('Installer entry and startup visibility checks passed.');
