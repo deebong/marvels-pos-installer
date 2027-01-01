@@ -14,7 +14,7 @@ function copy(from, to) {
   fs.mkdirSync(path.dirname(to), {recursive:true});
   fs.cpSync(from, to, {recursive:true});
 }
-for (const name of ['index.html','landing.css','landing.js','site.css','mark.svg','CNAME','install','docs','client-discovery.html']) {
+for (const name of ['index.html','landing.css','landing.js','site.css','mark.svg','CNAME','install','pos','docs','client-discovery.html']) {
   copy(path.join(root,name), path.join(output,name));
 }
 const demos = path.join(output,'demos');
@@ -36,7 +36,7 @@ function replaceRequired(s, old, replacement) {
 // Version the module graph together so cached modules cannot retain old image handling.
 function versionImports(s) {
   return s.replace(/(["'])(\.{1,2}\/[^"'\s]+?\.m?js)(\?[^"'\s]*)?\1/g,
-    (_,quote,filename,query)=>quote+filename+(query?query+'&':'?')+'brand=20270101k'+quote);
+    (_,quote,filename,query)=>quote+filename+(query?query+'&':'?')+'brand=20270101l'+quote);
 }
 function rewrite(dir) {
   for (const e of fs.readdirSync(dir,{withFileTypes:true})) {
@@ -57,20 +57,20 @@ write(logicPath,logic);
 
 const showroom=read(path.join(source,'showroom.html'))
   .replaceAll('./industry-preview/','../industry-preview/')
-  .replaceAll('showroom-boot-v47.js"','showroom-boot-v47.js?v=brand20270101k"')
+  .replaceAll('showroom-boot-v47.js"','showroom-boot-v47.js?v=brand20270101l"')
   .replaceAll('href="css/','href="../css/');
 write(path.join(demos,'pos','index.html'),versionImports(showroom));
 const showcase=read(path.join(source,'industry-preview','showcase.html'))
   .replaceAll('href="css/','href="industry-preview/css/')
   .replaceAll('src="js/','src="industry-preview/js/')
-  .replaceAll('v=client31','v=brand20270101k');
+  .replaceAll('v=client31','v=brand20270101l');
 write(path.join(demos,'index.html'),showcase);
 const showcaseJs=path.join(demos,'industry-preview','js','showcase.js');
 let sj=read(showcaseJs);
 sj=replaceRequired(sj,"'../showroom.html?industry='","'pos/?industry='");
 sj=sj.split('\n').filter(l=>!l.includes("const source=document.createElement('a')")).join('\n')
   .replace(',...(meta.sourceUrl?[source]:[])','');
-write(showcaseJs,sj.replaceAll('v=client31','v=brand20270101k'));
+write(showcaseJs,sj.replaceAll('v=client31','v=brand20270101l'));
 // The preview uses the same template as the downloadable storefront.
 const templatePath=path.join(demos,'storefront-visit-v47.html');
 let template=read(templatePath);
@@ -102,7 +102,7 @@ write(path.join(output,'install','pos','storefront-visit-v47.html'),template);
 if (!template.includes('async function api(') || !template.includes('const money=')) throw new Error('Incompatible storefront template');
 const studioPath=path.join(demos,'industry-preview','js','showroom-storefront-v47.js');
 let studio=read(studioPath);
-studio=replaceRequired(studio,'../../storefront-visit-v47.html','../../storefront-visit-v47.html?v=20270101k');
+studio=replaceRequired(studio,'../../storefront-visit-v47.html','../../storefront-visit-v47.html?v=20270101l');
 const previewStart=studio.indexOf('  function preview(){');
 const previewEnd=studio.indexOf('  configure();',previewStart);
 if (previewStart<0 || previewEnd<0) throw new Error('Storefront studio contract changed');
@@ -126,6 +126,7 @@ let bs=read(boot);
 bs=replaceRequired(bs,"new URL('showcase.html',base)","new URL('../',base)");
 bs=bs.split('\n').filter(l=>!l.includes('const source=document.createElement')).join('\n')
   .replace('toolbar.append(label,source,all,goLive,workbook,reset)','toolbar.append(label,all,goLive,workbook,reset)');
+bs=bs.replace('toolbar.append(label,all,goLive,workbook,reset);',`const setup=document.createElement('a');setup.className='btn btn-outline';setup.href='/install/';setup.textContent='Set up your store';toolbar.append(label,all,goLive,workbook,reset,setup);`);
 write(boot,bs);
 // Select a real local product image for each industry card where available.
 const names={dailymart:'DailyMart supermarket',villagefresh:'VillageFresh dry fruits & nuts',grocery:'Grocery store',oil:'Oil mill',cosmetics:'Cosmetics store',clothing:'Clothing retail',drone:'Drone accessories',computer:'PC & laptop hardware',wholesale:'Computer accessories wholesale',refurbished:'Refurbished workstations',restaurant:'Restaurant'};
@@ -143,4 +144,5 @@ for (const [id,name] of Object.entries(names)) {
 }
 write(path.join(demos,'industry-preview','js','showcase-meta.js'),'export const showcaseMeta = '+JSON.stringify(meta,null,2)+';\n');
 console.log('Built branded site and '+Object.keys(meta).length+' industry demos.');
+
 
