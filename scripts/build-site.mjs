@@ -37,7 +37,7 @@ function replaceRequired(s, old, replacement) {
 // Version the module graph together so cached modules cannot retain old image handling.
 function versionImports(s) {
   return s.replace(/(["'])(\.{1,2}\/[^"'\s]+?\.m?js)(\?[^"'\s]*)?\1/g,
-    (_,quote,filename,query)=>quote+filename+(query?query+'&':'?')+'brand=20270102b'+quote);
+    (_,quote,filename,query)=>quote+filename+(query?query+'&':'?')+'brand=20270102c'+quote);
 }
 function rewrite(dir) {
   for (const e of fs.readdirSync(dir,{withFileTypes:true})) {
@@ -51,6 +51,10 @@ function rewrite(dir) {
   }
 }
 rewrite(demos);
+const demoWorker=path.join(demos,'sw.js');
+let worker=read(demoWorker);
+worker=replaceRequired(worker,'const VERSION = "marvels-storefront-v47";','const VERSION = "marvels-branded-demo-20270102c";');
+write(demoWorker,worker);
 const logicPath=path.join(demos,'industry-preview','js','data','logic.js');
 let logic=read(logicPath);
 logic=replaceRequired(logic,'  if (!s) return "";\n  if (/^direct-image:', '  if (!s) return "";\n  if (/^\\/demos\\/industry-preview\\/assets\\/[a-z0-9_-]+\\/[a-z0-9_-]+\\.(?:jpe?g|png|webp|gif)$/i.test(s)) return s;\n  if (/^direct-image:');
@@ -58,13 +62,13 @@ write(logicPath,logic);
 
 const showroom=read(path.join(source,'showroom.html'))
   .replaceAll('./industry-preview/','../industry-preview/')
-  .replaceAll('showroom-boot-v47.js"','showroom-boot-v47.js?v=brand20270102b"')
+  .replaceAll('showroom-boot-v47.js"','showroom-boot-v47.js?v=brand20270102c"')
   .replaceAll('href="css/','href="../css/');
 write(path.join(demos,'pos','index.html'),versionImports(showroom));
 const showcase=read(path.join(source,'industry-preview','showcase.html'))
   .replaceAll('href="css/','href="industry-preview/css/')
   .replaceAll('src="js/','src="industry-preview/js/')
-  .replaceAll('v=client31','v=brand20270102b')
+  .replaceAll('v=client31','v=brand20270102c')
   .replace('<span class="mark" aria-hidden="true">◆</span>','<img src="/mark.svg" width="36" height="36" alt="" style="display:block;flex:none">')
   .replace('<head>','<head>\n<link rel="icon" href="/mark.svg" type="image/svg+xml">');
 if(!showcase.includes('src="/mark.svg"'))throw Error('Showcase branding contract changed');
@@ -74,7 +78,7 @@ let sj=read(showcaseJs);
 sj=replaceRequired(sj,"'../showroom.html?industry='","'pos/?industry='");
 sj=sj.split('\n').filter(l=>!l.includes("const source=document.createElement('a')")).join('\n')
   .replace(',...(meta.sourceUrl?[source]:[])','');
-write(showcaseJs,sj.replaceAll('v=client31','v=brand20270102b'));
+write(showcaseJs,sj.replaceAll('v=client31','v=brand20270102c'));
 // The preview uses the same template as the downloadable storefront.
 const templatePath=path.join(demos,'storefront-visit-v47.html');
 function polishStorefront(template) {
@@ -108,6 +112,7 @@ const pagesJs=read(path.join(root,'scripts','storefront-pages.js'));
 const pagesCss=read(path.join(root,'scripts','storefront-pages.css'));
 template=upgradeStorefront(template,pagesJs,pagesCss);
 write(templatePath,template);
+write(path.join(demos,'storefront-visit-v48.html'),template);
 const connected=upgradeStorefront(polishStorefront(read(path.join(demos,'storefront.html'))),pagesJs,pagesCss);
 write(path.join(demos,'storefront.html'),connected);
 buildManualInstaller(source,output);
@@ -116,7 +121,7 @@ write(path.join(output,'install','pos','storefront.html'),connected);
 if (!template.includes('async function api(') || !template.includes('const money=')) throw new Error('Incompatible storefront template');
 const studioPath=path.join(demos,'industry-preview','js','showroom-storefront-v47.js');
 let studio=read(studioPath);
-studio=replaceRequired(studio,'../../storefront-visit-v47.html','../../storefront-visit-v47.html?v=20270102b');
+studio=replaceRequired(studio,'../../storefront-visit-v47.html','../../storefront-visit-v48.html?v=20270102c');
 const previewStart=studio.indexOf('  function preview(){');
 const previewEnd=studio.indexOf('  configure();',previewStart);
 if (previewStart<0 || previewEnd<0) throw new Error('Storefront studio contract changed');
