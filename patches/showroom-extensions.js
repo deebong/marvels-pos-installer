@@ -28,7 +28,7 @@ if(enabled()) paint(read());
 export function mountShowroomExtensions(root) {
   const host=root.querySelector("#showroomExtensionManager");
   if(!enabled() || !host) return;
-  host.innerHTML='<details class="extension-center" open><summary><span><b>Appearance &amp; add-ons</b><small>Try dashboard themes and optional tools in this demo.</small></span><span class="extension-expand" aria-hidden="true">+</span></summary><div class="extension-content"></div></details>';
+  host.innerHTML='<div class="sec-head"><span class="stat-icon green">'+icon("layers","lg")+'</span><div><h3 id="showroomExtensionTitle">Appearance &amp; add-ons</h3><p class="muted">Choose a dashboard theme and optional tools for this demo.</p></div></div><div class="extension-content"></div>';
   const content=host.querySelector(".extension-content");
   function render(registry, message="") {
     const card=m=>{
