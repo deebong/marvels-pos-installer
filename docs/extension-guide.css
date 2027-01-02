@@ -1,0 +1,29 @@
+.extension-guide { padding-block:clamp(28px,5vw,70px) 80px; }
+.guide-intro { border-bottom:1px solid var(--line); padding-bottom:24px; margin-bottom:28px; }
+.guide-intro h1 { max-width:none; font-size:clamp(2.2rem,4.5vw,4rem); margin-bottom:12px; }
+.guide-intro > p:last-child { color:var(--muted); font-size:1.1rem; margin:0; }
+.guide-layout { display:grid; grid-template-columns:minmax(175px,245px) minmax(0,1fr); gap:clamp(24px,4vw,64px); align-items:start; }
+.guide-toc { position:sticky; top:16px; background:var(--white); border:1px solid var(--line); border-radius:14px; padding:18px; }
+.guide-toc strong { font-size:.85rem; color:var(--muted); }
+.guide-toc ul { list-style:none; padding:0; margin:8px 0 0; }
+.guide-toc a { display:block; padding:7px 0; text-decoration:none; font-size:.93rem; }
+.guide-toc a:hover { text-decoration:underline; }
+.guide-content { min-width:0; max-width:76ch; }
+.guide-content h2 { font-size:clamp(1.45rem,2.4vw,2rem); margin:32px 0 14px; scroll-margin-top:20px; }
+.guide-content > h2:first-child { margin-top:0; }
+.guide-content p,.guide-content li { line-height:1.65; }
+.guide-content li { margin-bottom:7px; }
+.guide-content pre { background:#17332f; color:#f0f7f4; padding:18px; border-radius:12px; overflow:auto; line-height:1.5; }
+.guide-content code { font-family:ui-monospace,Consolas,monospace; font-size:.9em; }
+.guide-content :not(pre) > code { background:#e5efea; padding:2px 5px; border-radius:4px; overflow-wrap:anywhere; }
+.guide-table { overflow:auto; }
+.guide-table table { width:100%; border-collapse:collapse; background:var(--white); }
+.guide-table th,.guide-table td { text-align:left; vertical-align:top; padding:10px 12px; border:1px solid var(--line); }
+.guide-table th { background:#e6efeb; }
+.guide-source { border-top:1px solid var(--line); padding-top:18px; margin-top:30px; }
+@media(max-width:760px) {
+  .guide-layout { grid-template-columns:minmax(0,1fr); }
+  .guide-toc { position:static; }
+  .guide-intro h1 { overflow-wrap:anywhere; }
+}
+@media print { .guide-toc,.extension-guide .guide-source { display:none; } .guide-layout { display:block; } }

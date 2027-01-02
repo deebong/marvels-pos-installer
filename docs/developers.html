@@ -2,10 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Developer guide - Marvels POS</title><link rel="stylesheet" href="../site.css"></head>
 <body><header class="header"><div class="wrap nav"><a class="brand" href="../">Marvels POS</a><nav><a href="./">Documentation</a><a href="../install/">Install</a></nav></div></header>
 <main class="wrap doc"><p><strong>Release candidate guide</strong> · <a href="developers.md">Read Markdown</a></p><h1>Developer guide</h1>
-<h2>Public release status</h2>
-<p>The public POS-v3 repository currently contains the release README only. POS-v3-staging contains a browser review build. The private source includes the bundled extension SDK referenced below; these instructions do not yet constitute a public SDK distribution. A reviewed source release and versioned SDK are still needed for independent plugin development.</p>
+<h2>Developer preview</h2>
+<p>The public <a href="https://github.com/deebong/POS-v3/tree/preview/developer-sdk-v1">POS-v3 developer preview</a> includes the source and v1 build-time SDK. Dashboard themes and read-only inventory summary plugins are supported. Stable marketplace distribution and other extension areas remain planned.</p>
+<p><a href="extensions.html"><strong>Build a theme or plugin</strong></a> — follow the manifest, example code, build commands and verification steps.</p>
 <h2>Start with the source</h2>
-<p>The private development repository is POS-platform-v3. The public staging repository contains a review build. Read the README and AGENTS.md on the branch you intend to change, then record its commit. A passing local test does not certify a live deployment.</p>
+<p>The public POS-v3 developer preview contains the source package. The staging repository contains a browser review build. Read the README and AGENTS.md on the branch you intend to change, then record its commit. A passing local test does not certify a live deployment.</p>
 <p>Use Node 24 for the project’s verification scripts. The POS itself is a browser app built with HTML, CSS and JavaScript modules. Serve public/pos through localhost HTTP while developing. Opening index.html directly from disk can break module loading.</p>
 <h2>Find your way around</h2>
 <div class="table-scroll"><table><thead><tr><th>Location</th><th>Responsibility</th></tr></thead><tbody>

@@ -62,7 +62,7 @@ console.log('Full-page storefront template, image and export checks passed.');
 
 assert.ok(template.includes('industry-preview\\/assets\\/'), 'Preview template must accept bundled images');
 
-assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v49.html?v=20270102k'), 'Version the fetched template');
+assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v49.html?v=20270102l'), 'Version the fetched template');
 
 const docCheck=spawnSync(process.execPath,['scripts/check-quote-docx.mjs'],{encoding:'utf8'});
 assert.equal(docCheck.status,0,docCheck.stderr||docCheck.error?.message);
@@ -105,11 +105,11 @@ for (const file of ['demos/storefront.html','demos/storefront-visit-v47.html','d
 assert.ok(read('demos/index.html').includes('src="/mark.svg"'), 'Showcase uses the shared Marvels mark');
 console.log('Store navigation, quote export, script syntax and shared branding checks passed.');
 
-assert.ok(read('demos/sw.js').includes('marvels-branded-demo-20270102k'));
+assert.ok(read('demos/sw.js').includes('marvels-branded-demo-20270102l'));
 const billing=read('demos/js/pos.js');
 assert.ok(billing.includes('dv.focus({ preventScroll: true })') && billing.includes('card.focus({ preventScroll: true })'), 'Billing focus must not scroll the page');
 assert.ok(read('demos/css/styles.css').includes('overflow-anchor: none'), 'Billing scroll regions must not be re-anchored');
-assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('../../storefront-visit-v49.html?v=20270102k'));
+assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('../../storefront-visit-v49.html?v=20270102l'));
 
 for (const file of ['demos/storefront-visit-v49.html','install/pos/storefront.html']) {
   const html=read(file);
@@ -163,3 +163,18 @@ for(const p of ['demos/industry-preview/js/settings.js','install/pos/js/settings
 for(const p of ['demos/industry-preview/js/pos.js','install/pos/js/pos.js']) assert.ok(read(p).includes('tr[data-billing-row]'),p);
 assert.ok(read('install/pos/sw.js').includes('"js/pro-layout.mjs"'));
 console.log('PRO layout and row-click integration checks passed.');
+
+const extensionGuide=read('docs/extensions.html');
+assert.ok(read('docs/index.html').includes('href="extensions.html"'));
+assert.ok(read('docs/developers.html').includes('href="extensions.html"'));
+assert.ok(fs.existsSync(path.join(root,'docs/extension-guide.css')));
+for(const id of ['choose-an-extension','create-an-inventory-plugin','create-a-dashboard-theme','build-and-verify','versioning-and-troubleshooting']) {
+  assert.ok(extensionGuide.includes('href="#'+id+'"') && extensionGuide.includes('id="'+id+'"'),id);
+}
+assert.ok(extensionGuide.includes('<table>') && extensionGuide.includes('language-json') && extensionGuide.includes('language-sh'));
+assert.ok(!extensionGuide.includes('<script'), 'Guide should not require scripts');
+const proLayout=read('demos/industry-preview/js/pro-layout.mjs');
+assert.ok(proLayout.includes('m6 9 6 6 6-6') && !proLayout.includes('&#x2304;'));
+const proCss=read('demos/industry-preview/css/pro-layout.css');
+assert.ok(proCss.includes('.pro-group-chevron svg') && proCss.includes(':has(> .settings-grid)'));
+console.log('Extension guide and settings alignment checks passed.');
