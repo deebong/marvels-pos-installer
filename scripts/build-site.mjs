@@ -37,7 +37,7 @@ function replaceRequired(s, old, replacement) {
 // Version the module graph together so cached modules cannot retain old image handling.
 function versionImports(s) {
   return s.replace(/(["'])(\.{1,2}\/[^"'\s]+?\.m?js)(\?[^"'\s]*)?\1/g,
-    (_,quote,filename,query)=>quote+filename+(query?query+'&':'?')+'brand=20270102c'+quote);
+    (_,quote,filename,query)=>quote+filename+(query?query+'&':'?')+'brand=20270102d'+quote);
 }
 function rewrite(dir) {
   for (const e of fs.readdirSync(dir,{withFileTypes:true})) {
@@ -62,13 +62,13 @@ write(logicPath,logic);
 
 const showroom=read(path.join(source,'showroom.html'))
   .replaceAll('./industry-preview/','../industry-preview/')
-  .replaceAll('showroom-boot-v47.js"','showroom-boot-v47.js?v=brand20270102c"')
+  .replaceAll('showroom-boot-v47.js"','showroom-boot-v47.js?v=brand20270102d"')
   .replaceAll('href="css/','href="../css/');
 write(path.join(demos,'pos','index.html'),versionImports(showroom));
 const showcase=read(path.join(source,'industry-preview','showcase.html'))
   .replaceAll('href="css/','href="industry-preview/css/')
   .replaceAll('src="js/','src="industry-preview/js/')
-  .replaceAll('v=client31','v=brand20270102c')
+  .replaceAll('v=client31','v=brand20270102d')
   .replace('<span class="mark" aria-hidden="true">◆</span>','<img src="/mark.svg" width="36" height="36" alt="" style="display:block;flex:none">')
   .replace('<head>','<head>\n<link rel="icon" href="/mark.svg" type="image/svg+xml">');
 if(!showcase.includes('src="/mark.svg"'))throw Error('Showcase branding contract changed');
@@ -78,7 +78,7 @@ let sj=read(showcaseJs);
 sj=replaceRequired(sj,"'../showroom.html?industry='","'pos/?industry='");
 sj=sj.split('\n').filter(l=>!l.includes("const source=document.createElement('a')")).join('\n')
   .replace(',...(meta.sourceUrl?[source]:[])','');
-write(showcaseJs,sj.replaceAll('v=client31','v=brand20270102c'));
+write(showcaseJs,sj.replaceAll('v=client31','v=brand20270102d'));
 // The preview uses the same template as the downloadable storefront.
 const templatePath=path.join(demos,'storefront-visit-v47.html');
 function polishStorefront(template) {
