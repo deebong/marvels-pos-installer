@@ -1,7 +1,7 @@
 name: Publish Marvels site
 on:
   push:
-    branches: [main]
+    branches: [main, preview/extension-showcase]
   workflow_dispatch:
   pull_request:
     branches: [main]
@@ -20,10 +20,17 @@ jobs:
           ref: d0e75ff4ff0cdb9db90e11b7927af0e0d5a727fe
           path: _source
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: deebong/POS-v3
+          ref: 9791e0a386937662b723d46986908d8c82eb8fc0
+          path: _pos
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/build-site.mjs _source _site
+      - run: node _pos/scripts/build-showcase.mjs
+      - run: node scripts/build-site.mjs _source _site _pos/showcase-build
       - run: node scripts/check-site.mjs _site
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'

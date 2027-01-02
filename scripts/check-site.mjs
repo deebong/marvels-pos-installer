@@ -114,3 +114,9 @@ for (const file of ['demos/storefront-visit-v49.html','install/pos/storefront.ht
   assert.ok(html.includes("if(location.protocol!=='about:') location.hash=route"),file+' avoids srcdoc navigation');
   assert.ok(html.includes("routeStore('product/'+selected.p.id)"),file+' product navigation');
 }
+
+// The standalone extension preview must remain linked and self-contained.
+for(const p of ['demos/extensions/index.html','demos/extensions/js/extension-preview-boot.js','demos/extensions/js/data/stock-batches.mjs','demos/extensions/js/data/extension-core.js']) assert.ok(fs.existsSync(path.join(root,p)),p);
+assert.ok(read('demos/index.html').includes('href="/demos/extensions/"'));
+assert.ok(read('demos/extensions/index.html').includes('extension-preview-boot.js'));
+assert.ok(!fs.existsSync(path.join(root,'demos/extensions/apps-script')));

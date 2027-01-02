@@ -3,8 +3,8 @@ import path from 'node:path';
 import {buildManualInstaller} from './build-manual-installer.mjs';
 import {upgradeStorefront} from './storefront-pages-build.mjs';
 
-const [sourceArg, outputArg] = process.argv.slice(2);
-if (!sourceArg || !outputArg) throw new Error('Usage: build-site.mjs SOURCE OUTPUT');
+const [sourceArg, outputArg, extensionArg] = process.argv.slice(2);
+if (!sourceArg || !outputArg || !extensionArg) throw new Error('Usage: build-site.mjs SOURCE OUTPUT EXTENSION_PREVIEW');
 const root = process.cwd();
 const source = path.resolve(sourceArg);
 const output = path.resolve(outputArg);
@@ -66,12 +66,15 @@ const showroom=read(path.join(source,'showroom.html'))
   .replaceAll('href="css/','href="../css/');
 write(path.join(demos,'pos','index.html'),versionImports(showroom));
 const showcase=read(path.join(source,'industry-preview','showcase.html'))
+  .replace('<section aria-labelledby="choose">','<p class="note"><a href="/demos/extensions/">Explore POS themes and plugins →</a> · Try the browser-only extension preview.</p>\n    <section aria-labelledby="choose">')
   .replaceAll('href="css/','href="industry-preview/css/')
   .replaceAll('src="js/','src="industry-preview/js/')
   .replaceAll('v=client31','v=brand20270102d')
   .replace('<span class="mark" aria-hidden="true">◆</span>','<img src="/mark.svg" width="36" height="36" alt="" style="display:block;flex:none">')
   .replace('<head>','<head>\n<link rel="icon" href="/mark.svg" type="image/svg+xml">');
 if(!showcase.includes('src="/mark.svg"'))throw Error('Showcase branding contract changed');
+if(!showcase.includes('href="/demos/extensions/"'))throw Error('Extension showcase link missing');
+copy(path.resolve(extensionArg),path.join(demos,'extensions'));
 write(path.join(demos,'index.html'),showcase);
 const showcaseJs=path.join(demos,'industry-preview','js','showcase.js');
 let sj=read(showcaseJs);
