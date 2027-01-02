@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {buildManualInstaller} from './build-manual-installer.mjs';
 import {upgradeStorefront} from './storefront-pages-build.mjs';
+import {integrateDirectQuoteClient} from '../patches/direct-quotes-client.mjs';
 
 const [sourceArg, outputArg, extensionArg] = process.argv.slice(2);
 if (!sourceArg || !outputArg || !extensionArg) throw new Error('Usage: build-site.mjs SOURCE OUTPUT EXTENSION_PREVIEW');
@@ -172,9 +173,11 @@ const installedMedia=path.join(installedPos,'js','media.js');
 write(installedMedia,integrateBillingMedia(read(installedMedia)));
 const installedIndex=path.join(installedPos,'index.html');
 write(installedIndex,integrateProIndex(integrateBillingStyles(read(installedIndex))));
+integrateDirectQuoteClient(p=>read(path.join(installedPos,p)),(p,s)=>write(path.join(installedPos,p),s));
 const installedWorker=path.join(installedPos,'sw.js');
 let installedSw=replaceRequired(read(installedWorker),'const VERSION = "marvels-auto-install-v6";','const VERSION = "marvels-auto-install-v9";');
 installedSw=replaceRequired(installedSw,'const ASSETS = [','const ASSETS = [\n  "js/billing-views.mjs", "css/billing-views.css", "js/pro-layout.mjs", "css/pro-layout.css",');
+installedSw=replaceRequired(installedSw,'const VERSION = "marvels-auto-install-v9";','const VERSION = "marvels-auto-install-v10-direct-quotes";');
 write(installedWorker,installedSw);
 write(path.join(output,'install','pos','storefront-visit-v47.html'),template);
 write(path.join(output,'install','pos','storefront.html'),connected);
@@ -223,5 +226,6 @@ for (const [id,name] of Object.entries(names)) {
 }
 write(path.join(demos,'industry-preview','js','showcase-meta.js'),'export const showcaseMeta = '+JSON.stringify(meta,null,2)+';\n');
 console.log('Built branded site and '+Object.keys(meta).length+' industry demos.');
+
 
 

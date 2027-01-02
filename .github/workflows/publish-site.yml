@@ -1,7 +1,7 @@
 name: Publish Marvels site
 on:
   push:
-    branches: [main, preview/extension-showcase]
+    branches: [main, preview/extension-showcase, work/site-direct-quotes-20270102]
   workflow_dispatch:
   pull_request:
     branches: [main]
@@ -23,13 +23,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: deebong/POS-v3
-          ref: 1683b521418134bbff0dac38a90db1b37242f3c4
+          ref: e4a537885702f234122c8bbfacb2e5a1fa40adc8
           path: _pos
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node _pos/scripts/build-showcase.mjs
+      - run: node scripts/check-direct-quotes.mjs _source
       - run: node scripts/build-site.mjs _source _site _pos/showcase-build
       - run: node scripts/check-site.mjs _site
       - uses: actions/upload-pages-artifact@v3
@@ -50,4 +51,5 @@ jobs:
       - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v4
+
 
