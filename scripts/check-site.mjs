@@ -62,7 +62,7 @@ console.log('Full-page storefront template, image and export checks passed.');
 
 assert.ok(template.includes('industry-preview\\/assets\\/'), 'Preview template must accept bundled images');
 
-assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v47.html?v=20270101l'), 'Version the fetched template');
+assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v47.html?v=20270102b'), 'Version the fetched template');
 
 const docCheck=spawnSync(process.execPath,['scripts/check-quote-docx.mjs'],{encoding:'utf8'});
 assert.equal(docCheck.status,0,docCheck.stderr||docCheck.error?.message);
@@ -98,6 +98,7 @@ for (const file of ['demos/storefront.html','demos/storefront-visit-v47.html','i
   const html=read(file);
   for (const marker of ['store-pages-nav','store:catalog-ready','restoreStoreCart','View details','function buildQuoteDocx(','shopOrder','shopQuoteRequest'])
     assert.ok(html.includes(marker),file+' missing '+marker);
+  assert.ok(html.indexOf('function restoreStoreCart()') < html.indexOf("api('shopCatalog').then"),file+' catalog initialization order');
   for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))
     new StoreScript(match[1],{filename:file});
 }
