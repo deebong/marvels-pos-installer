@@ -54,7 +54,8 @@ export function renderExtensionGuide(markdown) {
         while(i<lines.length&&/^\s+\S/.test(lines[i]))value+=' '+lines[i++].trim();
         items.push('<li>'+inline(value)+'</li>');
       }
-      out.push('<'+tag+'>'+items.join('')+'</'+tag+'>');continue;
+      const start=ordered?Number.parseInt(item[1],10):1;
+      out.push('<'+tag+(ordered&&start!==1?' start="'+start+'"':'')+'>'+items.join('')+'</'+tag+'>');continue;
     }
     const para=[line.trim()];i++;
     while(i<lines.length&&lines[i].trim()&&!starts(lines[i]))para.push(lines[i++].trim());

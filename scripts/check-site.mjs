@@ -178,3 +178,5 @@ assert.ok(proLayout.includes('m6 9 6 6 6-6') && !proLayout.includes('&#x2304;'))
 const proCss=read('demos/industry-preview/css/pro-layout.css');
 assert.ok(proCss.includes('.pro-group-chevron svg') && proCss.includes(':has(> .settings-grid)'));
 console.log('Extension guide and settings alignment checks passed.');
+
+assert.ok(extensionGuide.includes('<ol start="3">'), "Numbered steps continue after code examples");
