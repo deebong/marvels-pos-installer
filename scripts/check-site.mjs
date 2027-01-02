@@ -150,3 +150,9 @@ for(const p of ['install/pos/js/billing-views.mjs','install/pos/css/billing-view
 assert.ok(read('install/pos/index.html').includes('billing-views.css'));
 assert.ok(read('install/pos/js/pos.js').includes('renderBillingAlternative('));
 assert.ok(read('install/pos/sw.js').includes('"js/billing-views.mjs"'));
+
+for(const p of ['demos/industry-preview/js/pos.js','install/pos/js/pos.js']) {
+  const js=read(p), scan=js.indexOf('id="posScan"'), selector=js.indexOf('${billingViewControls(billingView)}'), categories=js.indexOf('id="posCats"');
+  assert.ok(scan>=0 && selector>scan && categories>selector, 'Billing selector belongs next to scan: '+p);
+  assert.ok(js.includes('addEventListener("change", e=>{'), 'Billing selector must handle changes: '+p);
+}

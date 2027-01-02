@@ -16,12 +16,13 @@ export function integrateBillingViews(source, {limited=false, stockExpression="a
     '    return;\n  }\n';
   source=replaceOne(source,'  grid.innerHTML = list',alt+'  grid.innerHTML = list');
   source=replaceOne(source,'export async function mount(el) {','export async function mount(el) {\n  billingView=readBillingView();');
-  source=replaceOne(source,'      <div class="chips" id="posCats"></div>','      <div class="chips" id="posCats"></div>\n      ${billingViewControls(billingView)}');
+  const scans=source.match(/<button\b[^>]*\bid="posScan"[^>]*>[\s\S]*?<\/button>/g);
+  if(scans?.length!==1) throw Error("Scan button contract changed");
+  source=replaceOne(source,scans[0],scans[0]+'\n        ${billingViewControls(billingView)}');
   const click='  $("#posGrid", el).addEventListener("click", (e) => {';
-  const controls='  $(".billing-view-switch", el).addEventListener("click", e=>{\n' +
-    '    const button=e.target.closest("[data-billing-view-option]");\n' +
-    '    const view=button?.dataset.billingViewOption;\n' +
-    '    if(!isBillingView(view) || view===billingView) return;\n' +
+  const controls='  $(".billing-view-switch", el).addEventListener("change", e=>{\n' +
+    '    const view=e.target.value;\n' +
+    '    if(!e.target.matches("[data-billing-view-select]") || !isBillingView(view) || view===billingView) return;\n' +
     '    billingView=view; writeBillingView(view); syncBillingViewControls(el,view);\n' +
     '    $("#posGrid",el).scrollTop=0; renderGrid();\n' +
     '  });\n';
