@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: deebong/POS-v3-staging
-          ref: d0e75ff4ff0cdb9db90e11b7927af0e0d5a727fe
+          ref: 36fe7eec2f28113339aa1f810c5ab1a1af998138
           path: _source
           persist-credentials: false
       - uses: actions/checkout@v4
