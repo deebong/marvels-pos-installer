@@ -1,5 +1,9 @@
 # Developer guide
 
+## Public release status
+
+The public POS-v3 repository currently contains the release README only. POS-v3-staging contains a browser review build. The private source includes the bundled extension SDK referenced below; these instructions do not yet constitute a public SDK distribution. A reviewed source release and versioned SDK are still needed for independent plugin development.
+
 ## Start with the source
 
 The private development repository is POS-platform-v3. The public staging repository contains a review build. Read the README and AGENTS.md on the branch you intend to change, then record its commit. A passing local test does not certify a live deployment.
