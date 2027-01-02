@@ -92,3 +92,14 @@ console.log(fixes.stdout.trim());
  assert.ok(manualApp.includes('manualEntry ? { installed: false } : await checkInstallation()'));
  assert.ok(manualApp.includes('classList.remove("manual-setup-boot")'));
  console.log('Installer entry and startup visibility checks passed.');
+
+const {Script: StoreScript}=await import('node:vm');
+for (const file of ['demos/storefront.html','demos/storefront-visit-v47.html','install/pos/storefront.html']) {
+  const html=read(file);
+  for (const marker of ['store-pages-nav','store:catalog-ready','restoreStoreCart','View details','function buildQuoteDocx(','shopOrder','shopQuoteRequest'])
+    assert.ok(html.includes(marker),file+' missing '+marker);
+  for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))
+    new StoreScript(match[1],{filename:file});
+}
+assert.ok(read('demos/index.html').includes('src="/mark.svg"'), 'Showcase uses the shared Marvels mark');
+console.log('Store navigation, quote export, script syntax and shared branding checks passed.');

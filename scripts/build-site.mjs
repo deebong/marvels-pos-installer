@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {buildManualInstaller} from './build-manual-installer.mjs';
+import {upgradeStorefront} from './storefront-pages-build.mjs';
 
 const [sourceArg, outputArg] = process.argv.slice(2);
 if (!sourceArg || !outputArg) throw new Error('Usage: build-site.mjs SOURCE OUTPUT');
@@ -63,7 +64,10 @@ write(path.join(demos,'pos','index.html'),versionImports(showroom));
 const showcase=read(path.join(source,'industry-preview','showcase.html'))
   .replaceAll('href="css/','href="industry-preview/css/')
   .replaceAll('src="js/','src="industry-preview/js/')
-  .replaceAll('v=client31','v=brand20270101l');
+  .replaceAll('v=client31','v=brand20270102a')
+  .replace('<span class="mark" aria-hidden="true">◆</span>','<img src="/mark.svg" width="36" height="36" alt="" style="display:block;flex:none">')
+  .replace('<head>','<head>\n<link rel="icon" href="/mark.svg" type="image/svg+xml">');
+if(!showcase.includes('src="/mark.svg"'))throw Error('Showcase branding contract changed');
 write(path.join(demos,'index.html'),showcase);
 const showcaseJs=path.join(demos,'industry-preview','js','showcase.js');
 let sj=read(showcaseJs);
@@ -73,7 +77,7 @@ sj=sj.split('\n').filter(l=>!l.includes("const source=document.createElement('a'
 write(showcaseJs,sj.replaceAll('v=client31','v=brand20270101l'));
 // The preview uses the same template as the downloadable storefront.
 const templatePath=path.join(demos,'storefront-visit-v47.html');
-let template=read(templatePath);
+function polishStorefront(template) {
 template=replaceRequired(template,"if(/^(https:","if(/^\\/demos\\/industry-preview\\/assets\\/[a-z0-9_-]+\\/[a-z0-9_-]+\\.(?:jpe?g|png|webp|gif)$/i.test(p.imageUrl||\"\")||/^(https:");
 const wordStart=template.indexOf('function sqDownload(){');
 const wordEnd=template.indexOf('function render(){',wordStart);
@@ -96,9 +100,19 @@ const copyHandler=`$('sqCopy').onclick=async()=>{
 template=template.slice(0,copyStart)+copyHandler+template.slice(copyEnd);
 template=replaceRequired(template,'</head>','<style>'+read(path.join(root,'scripts','storefront-polish.css'))+'</style></head>');
 template=replaceRequired(template,'function buildQuoteDocx(',read(path.join(root,'scripts','storefront-clipboard.js'))+'\nfunction buildQuoteDocx(');
+
+return template;
+}
+let template=polishStorefront(read(templatePath));
+const pagesJs=read(path.join(root,'scripts','storefront-pages.js'));
+const pagesCss=read(path.join(root,'scripts','storefront-pages.css'));
+template=upgradeStorefront(template,pagesJs,pagesCss);
 write(templatePath,template);
+const connected=upgradeStorefront(polishStorefront(read(path.join(demos,'storefront.html'))),pagesJs,pagesCss);
+write(path.join(demos,'storefront.html'),connected);
 buildManualInstaller(source,output);
 write(path.join(output,'install','pos','storefront-visit-v47.html'),template);
+write(path.join(output,'install','pos','storefront.html'),connected);
 if (!template.includes('async function api(') || !template.includes('const money=')) throw new Error('Incompatible storefront template');
 const studioPath=path.join(demos,'industry-preview','js','showroom-storefront-v47.js');
 let studio=read(studioPath);
