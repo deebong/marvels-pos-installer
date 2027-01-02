@@ -62,7 +62,7 @@ console.log('Full-page storefront template, image and export checks passed.');
 
 assert.ok(template.includes('industry-preview\\/assets\\/'), 'Preview template must accept bundled images');
 
-assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v48.html?v=20270102c'), 'Version the fetched template');
+assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v49.html?v=20270102d'), 'Version the fetched template');
 
 const docCheck=spawnSync(process.execPath,['scripts/check-quote-docx.mjs'],{encoding:'utf8'});
 assert.equal(docCheck.status,0,docCheck.stderr||docCheck.error?.message);
@@ -94,7 +94,7 @@ console.log(fixes.stdout.trim());
  console.log('Installer entry and startup visibility checks passed.');
 
 const {Script: StoreScript}=await import('node:vm');
-for (const file of ['demos/storefront.html','demos/storefront-visit-v47.html','demos/storefront-visit-v48.html','install/pos/storefront.html']) {
+for (const file of ['demos/storefront.html','demos/storefront-visit-v47.html','demos/storefront-visit-v48.html','demos/storefront-visit-v49.html','install/pos/storefront.html']) {
   const html=read(file);
   for (const marker of ['store-pages-nav','store:catalog-ready','restoreStoreCart','View details','function buildQuoteDocx(','shopOrder','shopQuoteRequest'])
     assert.ok(html.includes(marker),file+' missing '+marker);
@@ -105,5 +105,12 @@ for (const file of ['demos/storefront.html','demos/storefront-visit-v47.html','d
 assert.ok(read('demos/index.html').includes('src="/mark.svg"'), 'Showcase uses the shared Marvels mark');
 console.log('Store navigation, quote export, script syntax and shared branding checks passed.');
 
-assert.ok(read('demos/sw.js').includes('marvels-branded-demo-20270102c'));
-assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('../../storefront-visit-v48.html?v=20270102c'));
+assert.ok(read('demos/sw.js').includes('marvels-branded-demo-20270102d'));
+assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('../../storefront-visit-v49.html?v=20270102d'));
+
+for (const file of ['demos/storefront-visit-v49.html','install/pos/storefront.html']) {
+  const html=read(file);
+  assert.ok(html.includes("e.preventDefault();routeStore('page/'+id)"),file+' intercepts preview links');
+  assert.ok(html.includes("if(location.protocol!=='about:') location.hash=route"),file+' avoids srcdoc navigation');
+  assert.ok(html.includes("routeStore('product/'+selected.p.id)"),file+' product navigation');
+}

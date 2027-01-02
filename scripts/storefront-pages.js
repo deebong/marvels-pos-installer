@@ -27,15 +27,23 @@ pagePanel.hidden=true;
 pagePanel.setAttribute('aria-live','polite');
 const storeLayout=document.querySelector('.layout');
 storeLayout.before(pageNav,pagePanel);
+// Native hash links in a sandboxed srcdoc can resolve to the host page.
+let activeStoreRoute=location.hash.slice(1);
+function routeStore(route){
+  activeStoreRoute=route;
+  if(location.protocol!=='about:') location.hash=route;
+  shopPageRoute();
+}
 const pageLabels=[['shop','Shop'],['about','About'],['shipping','Shipping & returns'],['contact','Contact']];
 for(const [id,label] of pageLabels){
-  const a=el('a',label);a.href='#page/'+id;a.dataset.page=id;pageNav.append(a);
+  const a=el('a',label);a.href='#page/'+id;a.dataset.page=id;
+  a.addEventListener('click',e=>{e.preventDefault();routeStore('page/'+id);});pageNav.append(a);
 }
 const accountLink=button('My orders',()=>$('accountButton').click());
 accountLink.hidden=true;
 pageNav.append(accountLink);
 function shopPageRoute(){
-  const hash=location.hash.slice(1), product=hash.startsWith('product/');
+  const hash=activeStoreRoute, product=hash.startsWith('product/');
   const id=hash.startsWith('page/')?hash.slice(5):'shop';
   const show=product || ['about','shipping','contact'].includes(id);
   storeLayout.hidden=show;pagePanel.hidden=!show;
@@ -45,7 +53,8 @@ function shopPageRoute(){
   }
   if(!show)return;
   pagePanel.replaceChildren();
-  const back=el('a',' Back to shop','store-page-back');back.href='#page/shop';pagePanel.append(back);
+  const back=el('a','Back to shop','store-page-back');back.href='#page/shop';
+  back.addEventListener('click',e=>{e.preventDefault();routeStore('page/shop');});pagePanel.append(back);
   if(product){
     const p=products.find(x=>String(x.id)===hash.slice(8));
     if(!p){pagePanel.append(el('h2','Product unavailable'));return;}
@@ -81,7 +90,7 @@ function shopPageRoute(){
     pagePanel.append(actions);
   }
 }
-window.addEventListener('hashchange',shopPageRoute);
+window.addEventListener('hashchange',()=>{activeStoreRoute=location.hash.slice(1);shopPageRoute();});
 window.addEventListener('store:catalog-ready',()=>{
   accountLink.hidden=$('accountButton').hidden;
   shopPageRoute();
