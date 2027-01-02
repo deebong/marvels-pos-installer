@@ -22,3 +22,15 @@
     padding-top:6px!important;
   }
 }
+
+/* The scrollable catalog must size rows to their cards, even in a fixed-height viewport. */
+@media screen {
+  .pos #posGrid.product-grid, .pos .product-grid {
+    grid-template-rows:none!important;
+    grid-auto-rows:max-content!important;
+    align-content:start!important;
+  }
+  .pos #posGrid .pcard, .pos .product-grid .pcard {
+    align-self:stretch!important;
+  }
+}
