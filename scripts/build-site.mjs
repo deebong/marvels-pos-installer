@@ -1,4 +1,4 @@
-import {integrateBillingViews,integrateBillingMedia,integrateBillingStyles} from './patches/billing-view-integration.mjs';
+import {integrateBillingViews,integrateBillingMedia,integrateBillingStyles} from '../patches/billing-view-integration.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {buildManualInstaller} from './build-manual-installer.mjs';
