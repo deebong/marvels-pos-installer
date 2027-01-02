@@ -80,7 +80,7 @@ export function buildManualInstaller(source,output){
    write(file,fs.readFileSync(new URL('../patches/'+patch,import.meta.url),'utf8'));
  }
  let sw=read('sw.js');
- sw=replace(sw,'const VERSION = "marvels-storefront-v47";','const VERSION = "marvels-auto-install-v5";');
+ sw=replace(sw,'const VERSION = "marvels-storefront-v48";','const VERSION = "marvels-auto-install-v6";');
  sw=replace(sw,'const CACHE = `marvels-pos-${VERSION}`;','const CACHE = `marvels-manual-pos-${VERSION}`;');
  sw=replace(sw,'const FONT_CACHE = "marvels-pos-fonts";','const FONT_CACHE = "marvels-manual-pos-fonts";');
  sw=replace(sw,'const IMG_CACHE = "marvels-pos-images";','const IMG_CACHE = "marvels-manual-pos-images";');
