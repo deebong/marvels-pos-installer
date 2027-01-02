@@ -62,7 +62,7 @@ console.log('Full-page storefront template, image and export checks passed.');
 
 assert.ok(template.includes('industry-preview\\/assets\\/'), 'Preview template must accept bundled images');
 
-assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v49.html?v=20270102j'), 'Version the fetched template');
+assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v49.html?v=20270102k'), 'Version the fetched template');
 
 const docCheck=spawnSync(process.execPath,['scripts/check-quote-docx.mjs'],{encoding:'utf8'});
 assert.equal(docCheck.status,0,docCheck.stderr||docCheck.error?.message);
@@ -105,11 +105,11 @@ for (const file of ['demos/storefront.html','demos/storefront-visit-v47.html','d
 assert.ok(read('demos/index.html').includes('src="/mark.svg"'), 'Showcase uses the shared Marvels mark');
 console.log('Store navigation, quote export, script syntax and shared branding checks passed.');
 
-assert.ok(read('demos/sw.js').includes('marvels-branded-demo-20270102j'));
+assert.ok(read('demos/sw.js').includes('marvels-branded-demo-20270102k'));
 const billing=read('demos/js/pos.js');
 assert.ok(billing.includes('dv.focus({ preventScroll: true })') && billing.includes('card.focus({ preventScroll: true })'), 'Billing focus must not scroll the page');
 assert.ok(read('demos/css/styles.css').includes('overflow-anchor: none'), 'Billing scroll regions must not be re-anchored');
-assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('../../storefront-visit-v49.html?v=20270102j'));
+assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('../../storefront-visit-v49.html?v=20270102k'));
 
 for (const file of ['demos/storefront-visit-v49.html','install/pos/storefront.html']) {
   const html=read(file);
@@ -156,3 +156,10 @@ for(const p of ['demos/industry-preview/js/pos.js','install/pos/js/pos.js']) {
   assert.ok(scan>=0 && selector>scan && categories>selector, 'Billing selector belongs next to scan: '+p);
   assert.ok(js.includes('addEventListener("change", e=>{'), 'Billing selector must handle changes: '+p);
 }
+
+for(const p of ['demos/industry-preview/js/pro-layout.mjs','demos/industry-preview/css/pro-layout.css','install/pos/js/pro-layout.mjs','install/pos/css/pro-layout.css']) assert.ok(fs.existsSync(path.join(root,p)),p);
+for(const p of ['demos/pos/index.html','install/pos/index.html']) assert.ok(read(p).includes('pro-layout.css'),p);
+for(const p of ['demos/industry-preview/js/settings.js','install/pos/js/settings.js']) assert.ok(read(p).includes('mountProLayout(el)'),p);
+for(const p of ['demos/industry-preview/js/pos.js','install/pos/js/pos.js']) assert.ok(read(p).includes('tr[data-billing-row]'),p);
+assert.ok(read('install/pos/sw.js').includes('"js/pro-layout.mjs"'));
+console.log('PRO layout and row-click integration checks passed.');
