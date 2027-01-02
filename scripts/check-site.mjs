@@ -183,3 +183,5 @@ assert.ok(extensionGuide.includes('<ol start="3">'), "Numbered steps continue af
 
 for(const p of ['docs/store-owner.html','docs/roadmap.html']) assert.ok(read(p).includes('<h1 class="doc-title">'),p+' full-width title');
 assert.ok(read('site.css').includes('.doc .doc-title{max-width:none}'));
+
+for(const p of ['docs/store-owner.html','docs/roadmap.html']) assert.ok(read(p).includes('site.css?v=doc-title-20270102'),p+' stylesheet version');
