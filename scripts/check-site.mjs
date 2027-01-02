@@ -62,7 +62,7 @@ console.log('Full-page storefront template, image and export checks passed.');
 
 assert.ok(template.includes('industry-preview\\/assets\\/'), 'Preview template must accept bundled images');
 
-assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v49.html?v=20270102e'), 'Version the fetched template');
+assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v49.html?v=20270102f'), 'Version the fetched template');
 
 const docCheck=spawnSync(process.execPath,['scripts/check-quote-docx.mjs'],{encoding:'utf8'});
 assert.equal(docCheck.status,0,docCheck.stderr||docCheck.error?.message);
@@ -105,11 +105,11 @@ for (const file of ['demos/storefront.html','demos/storefront-visit-v47.html','d
 assert.ok(read('demos/index.html').includes('src="/mark.svg"'), 'Showcase uses the shared Marvels mark');
 console.log('Store navigation, quote export, script syntax and shared branding checks passed.');
 
-assert.ok(read('demos/sw.js').includes('marvels-branded-demo-20270102e'));
+assert.ok(read('demos/sw.js').includes('marvels-branded-demo-20270102f'));
 const billing=read('demos/js/pos.js');
 assert.ok(billing.includes('dv.focus({ preventScroll: true })') && billing.includes('card.focus({ preventScroll: true })'), 'Billing focus must not scroll the page');
 assert.ok(read('demos/css/styles.css').includes('overflow-anchor: none'), 'Billing scroll regions must not be re-anchored');
-assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('../../storefront-visit-v49.html?v=20270102e'));
+assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('../../storefront-visit-v49.html?v=20270102f'));
 
 for (const file of ['demos/storefront-visit-v49.html','install/pos/storefront.html']) {
   const html=read(file);
@@ -123,3 +123,11 @@ for(const p of ['demos/extensions/index.html','demos/extensions/js/extension-pre
 assert.ok(read('demos/index.html').includes('href="/demos/extensions/"'));
 assert.ok(read('demos/extensions/index.html').includes('extension-preview-boot.js'));
 assert.ok(!fs.existsSync(path.join(root,'demos/extensions/apps-script')));
+
+// The branded industry POS must expose the browser-only extension controls and styles.
+for(const p of ['demos/industry-preview/js/showroom-extensions.js','demos/industry-preview/js/data/extension-core.js','demos/industry-preview/js/data/extension-plan.js','demos/industry-preview/js/extension-sdk.js','demos/industry-preview/js/extensions-generated/expiry-radar.js','demos/industry-preview/css/extension-themes.css','demos/industry-preview/css/showroom-billing-layout.css','demos/extensions/css/showroom-billing-layout.css']) assert.ok(fs.existsSync(path.join(root,p)),p);
+assert.ok(read('demos/pos/index.html').includes('showroom-billing-layout.css'));
+assert.ok(read('demos/pos/index.html').includes('extension-themes.css'));
+assert.ok(read('demos/industry-preview/js/settings.js').includes('mountShowroomExtensions(el)'));
+assert.ok(read('demos/industry-preview/js/dashboard.js').includes('mountShowroomWidgets(el,'));
+assert.ok(read('demos/extensions/index.html').includes('showroom-billing-layout.css'));
