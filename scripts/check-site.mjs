@@ -62,7 +62,7 @@ console.log('Full-page storefront template, image and export checks passed.');
 
 assert.ok(template.includes('industry-preview\\/assets\\/'), 'Preview template must accept bundled images');
 
-assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v49.html?v=20270102h'), 'Version the fetched template');
+assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('storefront-visit-v49.html?v=20270102i'), 'Version the fetched template');
 
 const docCheck=spawnSync(process.execPath,['scripts/check-quote-docx.mjs'],{encoding:'utf8'});
 assert.equal(docCheck.status,0,docCheck.stderr||docCheck.error?.message);
@@ -105,11 +105,11 @@ for (const file of ['demos/storefront.html','demos/storefront-visit-v47.html','d
 assert.ok(read('demos/index.html').includes('src="/mark.svg"'), 'Showcase uses the shared Marvels mark');
 console.log('Store navigation, quote export, script syntax and shared branding checks passed.');
 
-assert.ok(read('demos/sw.js').includes('marvels-branded-demo-20270102h'));
+assert.ok(read('demos/sw.js').includes('marvels-branded-demo-20270102i'));
 const billing=read('demos/js/pos.js');
 assert.ok(billing.includes('dv.focus({ preventScroll: true })') && billing.includes('card.focus({ preventScroll: true })'), 'Billing focus must not scroll the page');
 assert.ok(read('demos/css/styles.css').includes('overflow-anchor: none'), 'Billing scroll regions must not be re-anchored');
-assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('../../storefront-visit-v49.html?v=20270102h'));
+assert.ok(read('demos/industry-preview/js/showroom-storefront-v47.js').includes('../../storefront-visit-v49.html?v=20270102i'));
 
 for (const file of ['demos/storefront-visit-v49.html','install/pos/storefront.html']) {
   const html=read(file);
@@ -139,3 +139,14 @@ assert.ok(settingsSource.indexOf('id="showroomExtensionManager"') > settingsSour
 assert.ok(read('demos/pos/index.html').includes('data-industry-showroom="true"'));
 const showroomLayout=read('demos/industry-preview/css/showroom-billing-layout.css');
 assert.ok(showroomLayout.includes('[data-extension-theme="monsoon"]') && showroomLayout.includes('-webkit-line-clamp:3!important'));
+
+for(const p of ['demos/industry-preview/js/billing-views.mjs','demos/industry-preview/css/billing-views.css']) assert.ok(fs.existsSync(path.join(root,p)),p);
+assert.ok(read('demos/pos/index.html').includes('billing-views.css'));
+const billingViewsPos=read('demos/industry-preview/js/pos.js');
+assert.ok(billingViewsPos.includes('renderBillingAlternative(') && billingViewsPos.includes('billingViewControls(billingView)'));
+assert.ok(billingViewsPos.includes('mediaHtml(p,{photo:true})'));
+
+for(const p of ['install/pos/js/billing-views.mjs','install/pos/css/billing-views.css']) assert.ok(fs.existsSync(path.join(root,p)),p);
+assert.ok(read('install/pos/index.html').includes('billing-views.css'));
+assert.ok(read('install/pos/js/pos.js').includes('renderBillingAlternative('));
+assert.ok(read('install/pos/sw.js').includes('"js/billing-views.mjs"'));

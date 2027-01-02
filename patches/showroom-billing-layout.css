@@ -4,7 +4,7 @@
     min-height:0!important; height:auto!important;
     align-content:start!important; gap:5px!important;
   }
-  html:not([data-extension-theme="monsoon"]):not([data-interface-theme="counter"]) .pos #posGrid .pcard {
+  html:not([data-extension-theme="monsoon"]):not([data-interface-theme="counter"]) .pos #posGrid:not([data-billing-view]) .pcard {
     display:flex!important; flex-direction:column!important;
   }
   .pos #posGrid .pcard .nm, .pos .product-grid .pcard .nm {
@@ -47,7 +47,7 @@
   html[data-industry-showroom][data-extension-theme="monsoon"] .pos #posGrid .pcard .pic {
     border-radius:4px;
   }
-  html[data-industry-showroom] .pos #posGrid .pcard .nm {
+  html[data-industry-showroom] .pos #posGrid:not([data-billing-view]) .pcard .nm {
     display:-webkit-box!important;
     -webkit-box-orient:vertical;
     -webkit-line-clamp:3!important;
