@@ -180,3 +180,6 @@ assert.ok(proCss.includes('.pro-group-chevron svg') && proCss.includes(':has(> .
 console.log('Extension guide and settings alignment checks passed.');
 
 assert.ok(extensionGuide.includes('<ol start="3">'), "Numbered steps continue after code examples");
+
+for(const p of ['docs/store-owner.html','docs/roadmap.html']) assert.ok(read(p).includes('<h1 class="doc-title">'),p+' full-width title');
+assert.ok(read('site.css').includes('.doc .doc-title{max-width:none}'));

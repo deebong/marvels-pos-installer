@@ -6,3 +6,7 @@
 .table-scroll{overflow-x:auto;margin-block:20px}.doc table{border-collapse:collapse;width:100%;font-size:.93rem}.doc th,.doc td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}.doc th{background:#eaf2ee}.doc code{overflow-wrap:anywhere}
 .features ul{padding-left:1.15rem;margin:12px 0 0;color:var(--muted);font-size:.94rem}.features li{margin:4px 0}
 
+
+/* Documentation titles can use the full content width. */
+.doc .doc-title{max-width:none}
+@media(max-width:540px){.doc .doc-title{font-size:clamp(1.35rem,7vw,2.5rem)}}
